@@ -1,0 +1,67 @@
+/*
+ * Altyn Sagat — Triage (çagyryşyň ileri tutma derejesini kesgitlemek)
+ *
+ * DÜZGÜNE ESASLANAN KÖMEKÇI GURAL. Kliniki taýdan tassyklanmadyk.
+ * Netije diňe teklip bolup, gutarnykly karary hemişe dispetçer (lukman) kabul edýär.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Triage = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+
+  const CATEGORIES = {
+    yurek:    { label: 'Ýürek / döş agyrysy',      icon: '❤️', base: 1, resus: true },
+    dem:      { label: 'Dem alyş kynçylygy',       icon: '🫁', base: 1, resus: true },
+    insult:   { label: 'Insult alamatlary',        icon: '🧠', base: 1, resus: true },
+    yol:      { label: 'Ýol-ulag hadysasy',        icon: '🚗', base: 1, resus: false },
+    sikes:    { label: 'Şikes / ýykylma',          icon: '🩹', base: 2, resus: false },
+    zaher:    { label: 'Zäherlenme',               icon: '☠️', base: 2, resus: false },
+    dogrus:   { label: 'Çaga dogurmak',            icon: '🤰', base: 2, resus: false },
+    gyzzyrma: { label: 'Ýokary gyzgyn',            icon: '🌡️', base: 3, resus: false },
+    beyleki:  { label: 'Beýleki',                  icon: '❓', base: 3, resus: false },
+  };
+
+  const AGE_GROUPS = {
+    bebek: { label: 'Bäbek (1 ýaşa çenli)', icon: '👶' },
+    caga:  { label: 'Çaga (1–14)',          icon: '🧒' },
+    uly:   { label: 'Uly adam (15–64)',     icon: '🧑' },
+    garry: { label: 'Ýaşuly (65+)',         icon: '🧓' },
+  };
+
+  const LEVELS = {
+    1: { label: 'Gyzyl — ömre howp',      short: 'GYZYL', color: '#d62839', targetMin: 10 },
+    2: { label: 'Sary — gyssagly',        short: 'SARY',  color: '#f4a300', targetMin: 20 },
+    3: { label: 'Ýaşyl — gyssagly däl',   short: 'ÝAŞYL', color: '#2a9d5c', targetMin: 60 },
+  };
+
+  function assess(a) {
+    const cat = CATEGORIES[a.category] || CATEGORIES.beyleki;
+    let priority = cat.base;
+    const reasons = [cat.label + ' (esasy dereje: ' + cat.base + ')'];
+    let needsResus = cat.resus;
+
+    if (a.breathing === false) { priority = 1; needsResus = true; reasons.push('Dem almaýar'); }
+    if (a.conscious === false) { priority = 1; needsResus = true; reasons.push('Huşsuz'); }
+    if (a.heavyBleeding) { priority = 1; needsResus = true; reasons.push('Güýçli gan akma'); }
+
+    if (a.conscious == null || a.breathing == null) {
+      if (priority > 2) priority = 2;
+      reasons.push('Käbir jogaplar näbelli — dispetçer anyklamaly');
+    }
+
+    if (a.ageGroup === 'bebek' && priority > 1) { priority -= 1; reasons.push('Bäbek — dereje ýokarlandyryldy'); }
+    if (a.ageGroup === 'garry' && priority === 3) { priority = 2; reasons.push('Ýaşuly — dereje ýokarlandyryldy'); }
+
+    if (priority !== 1) needsResus = false;
+
+    return {
+      priority,
+      level: LEVELS[priority],
+      needsResus,
+      pediatric: a.ageGroup === 'bebek' || a.ageGroup === 'caga',
+      reasons,
+    };
+  }
+
+  return { CATEGORIES, AGE_GROUPS, LEVELS, assess };
+});

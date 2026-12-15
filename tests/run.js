@@ -1,0 +1,107 @@
+// Altyn Sagat — esasy logikanyň synaglary (node tests/run.js)
+const assert = require('assert');
+const Triage = require('../js/triage.js');
+const Dispatch = require('../js/dispatch.js');
+const Sms = require('../js/sms.js');
+
+let passed = 0, failed = 0;
+function test(name, fn) {
+  try { fn(); passed++; console.log('  ✓ ' + name); }
+  catch (e) { failed++; console.log('  ✗ ' + name + '\n    ' + e.message); }
+}
+
+console.log('Triage (ileri tutma derejesi)');
+test('dem almaýan hassa — 1-nji dereje (gyzyl) we reanimasiýa', () => {
+  const r = Triage.assess({ category: 'beyleki', conscious: false, breathing: false, heavyBleeding: false, ageGroup: 'uly' });
+  assert.strictEqual(r.priority, 1);
+  assert.strictEqual(r.needsResus, true);
+});
+test('ýürek agyrysy — 1-nji dereje', () => {
+  const r = Triage.assess({ category: 'yurek', conscious: true, breathing: true, heavyBleeding: false, ageGroup: 'uly' });
+  assert.strictEqual(r.priority, 1);
+});
+test('güýçli gan akma — 1-nji dereje', () => {
+  const r = Triage.assess({ category: 'sikes', conscious: true, breathing: true, heavyBleeding: true, ageGroup: 'uly' });
+  assert.strictEqual(r.priority, 1);
+});
+test('ýeňil şikes — 2-nji dereje', () => {
+  const r = Triage.assess({ category: 'sikes', conscious: true, breathing: true, heavyBleeding: false, ageGroup: 'uly' });
+  assert.strictEqual(r.priority, 2);
+});
+test('gyzzyrma, uly adam — 3-nji dereje', () => {
+  const r = Triage.assess({ category: 'gyzzyrma', conscious: true, breathing: true, heavyBleeding: false, ageGroup: 'uly' });
+  assert.strictEqual(r.priority, 3);
+});
+test('gyzzyrma, garry adam — 2-nji derejä galdyrylýar', () => {
+  const r = Triage.assess({ category: 'gyzzyrma', conscious: true, breathing: true, heavyBleeding: false, ageGroup: 'garry' });
+  assert.strictEqual(r.priority, 2);
+});
+test('bäbek, şikes — 1-nji derejä galdyrylýar we pediatrik', () => {
+  const r = Triage.assess({ category: 'sikes', conscious: true, breathing: true, heavyBleeding: false, ageGroup: 'bebek' });
+  assert.strictEqual(r.priority, 1);
+  assert.strictEqual(r.pediatric, true);
+});
+test('näbelli jogaplar howpsuz tarapa — derejäni peseltmeýär', () => {
+  const r = Triage.assess({ category: 'yurek', conscious: null, breathing: null, heavyBleeding: false, ageGroup: 'uly' });
+  assert.strictEqual(r.priority, 1);
+});
+test('her netijede düşündiriş (sebäpler) bar', () => {
+  const r = Triage.assess({ category: 'gyzzyrma', conscious: true, breathing: true, heavyBleeding: false, ageGroup: 'uly' });
+  assert.ok(r.reasons.length > 0);
+});
+
+console.log('Dispatch (brigada saýlamak)');
+const call = { pos: { lat: 37.95, lng: 58.38 }, triage: { priority: 1, needsResus: true, pediatric: false } };
+const brigades = [
+  { id: 'A', type: 'U', status: 'bos', pos: { lat: 37.951, lng: 58.381 } },
+  { id: 'B', type: 'R', status: 'bos', pos: { lat: 37.96, lng: 58.39 } },
+  { id: 'C', type: 'R', status: 'yolda', pos: { lat: 37.95, lng: 58.38 } },
+];
+test('haversine: 1 gradus giňlik ~111 km', () => {
+  const d = Dispatch.haversineKm({ lat: 0, lng: 0 }, { lat: 1, lng: 0 });
+  assert.ok(Math.abs(d - 111.2) < 0.5, d);
+});
+test('diňe boş brigadalar hödürlenýär', () => {
+  const recs = Dispatch.recommend(call, brigades, 12);
+  assert.ok(recs.every(r => r.brigade.id !== 'C'));
+});
+test('reanimasiýa gerek bolsa, R brigadasy biraz uzakda bolsa-da öňde', () => {
+  const recs = Dispatch.recommend(call, brigades, 12);
+  assert.strictEqual(recs[0].brigade.id, 'B');
+});
+test('reanimasiýa gerek däl bolsa, iň ýakyn umumy brigada öňde', () => {
+  const easy = { pos: call.pos, triage: { priority: 3, needsResus: false, pediatric: false } };
+  const recs = Dispatch.recommend(easy, brigades, 12);
+  assert.strictEqual(recs[0].brigade.id, 'A');
+});
+test('dykyz sagatda ETA uzalýar', () => {
+  const a = Dispatch.etaMinutes({ lat: 37.9, lng: 58.3 }, { lat: 37.95, lng: 58.38 }, 12);
+  const b = Dispatch.etaMinutes({ lat: 37.9, lng: 58.3 }, { lat: 37.95, lng: 58.38 }, 8);
+  assert.ok(b > a);
+});
+test('boş brigada ýok bolsa — boş sanaw', () => {
+  assert.deepStrictEqual(Dispatch.recommend(call, [brigades[2]], 12), []);
+});
+
+console.log('SMS (internetsiz çagyryş)');
+test('kodlamak we yzyna açmak birmeňzeş netije berýär', () => {
+  const c = { pos: { lat: 37.95123, lng: 58.38012 }, answers: { category: 'yurek', conscious: false, breathing: true, heavyBleeding: false, ageGroup: 'garry' }, textOnly: true };
+  const s = Sms.encode(c);
+  const d = Sms.decode(s);
+  assert.strictEqual(d.answers.category, 'yurek');
+  assert.strictEqual(d.answers.conscious, false);
+  assert.strictEqual(d.answers.breathing, true);
+  assert.strictEqual(d.answers.ageGroup, 'garry');
+  assert.strictEqual(d.textOnly, true);
+  assert.ok(Math.abs(d.pos.lat - 37.95123) < 1e-4);
+});
+test('SMS 160 belgiden gysga', () => {
+  const s = Sms.encode({ pos: { lat: 37.95123, lng: 58.38012 }, answers: { category: 'insult', conscious: null, breathing: null, heavyBleeding: true, ageGroup: 'uly' }, textOnly: false });
+  assert.ok(s.length < 160, s.length);
+});
+test('nädogry SMS — null', () => {
+  assert.strictEqual(Sms.decode('salam'), null);
+});
+
+console.log(`\n${passed} geçdi, ${failed} şowsuz`);
+process.exit(failed ? 1 : 0);
