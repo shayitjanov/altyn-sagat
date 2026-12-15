@@ -187,7 +187,7 @@
       ${active ? `<div class="row small" style="margin-top:12px;justify-content:space-between"><span class="muted">Derejäni üýtget</span><span class="seg">
         ${[1, 2, 3].map(p => `<button class="${p === t.priority ? 'on' : ''} p${p}" data-prio="${p}">${Triage.LEVELS[p].short}</button>`).join('')}</span></div>` : ''}
     </div>`;
-    if (c.textOnly && active) html += `<div class="sec" style="padding-bottom:0"><div class="alert txt">${UI.ic('ear-deaf')}<span>Raýatyň eşidiş/sözleýiş kynçylygy bar — <b>JAŇ ETMÄŇ</b>, aşakda ýazyşyň.</span></div></div>`;
+    if (c.textOnly && active) html += `<div class="sec" style="padding-bottom:0"><div class="alert txt">${UI.ic('ear-deaf')}<span>Raýatyň eşidiş ýa-da sözleýiş kynçylygy bar. <b>JAŇ ETMÄŇ</b>, aşakda ýazyşyň.</span></div></div>`;
     if (c.posSource === 'SMS' && active) html += `<div class="sec" style="padding-bottom:0"><div class="alert info">${UI.ic('message-sms')}<span>Çagyryş internetsiz SMS arkaly geldi.</span></div></div>`;
 
     const masked = c.phone ? c.phone.replace(/(\+993 \d\d) \d\d \d\d/, '$1 •• ••') : '— (aýryldy)';
@@ -295,7 +295,7 @@
       <div class="sec"><h3>${UI.ic('chart-histogram')} Sagatlar boýunça · soňky 7 gün <span class="tag">sintetik</span></h3>
         <div class="bars" role="img" aria-label="Sagatlar boýunça çagyryş sany">${byHour.map((n, h) => `<div class="${n === maxH ? 'peak' : ''}" style="height:${Math.max(2, n / maxH * 100)}%" data-tip="${String(h).padStart(2, '0')}:00 · ${n} çagyryş"></div>`).join('')}</div>
         <div class="bars-x"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>
-        <p class="small muted" style="margin:8px 0 0">Iň köp: <b style="color:var(--ink)">${String(byHour.indexOf(maxH)).padStart(2, '0')}:00</b> (${maxH} çagyryş) — nobatçylyk tertibini meýilleşdirmek üçin.</p></div>
+        <p class="small muted" style="margin:8px 0 0">Iň köp: <b style="color:var(--ink)">${String(byHour.indexOf(maxH)).padStart(2, '0')}:00</b> (${maxH} çagyryş). Nobatçylyk tertibini düzende şuny göz öňünde tutuň.</p></div>
       <div class="sec"><h3>${UI.ic('bullseye-arrow')} Maksat wagtyna laýyklyk</h3>
         ${byPrio.map(x => `<div class="hbar"><span>${UI.priorityBadge({ priority: x.p, level: Triage.LEVELS[x.p] })} ≤${Triage.LEVELS[x.p].targetMin} min</span><div class="tr"><div style="width:${x.pct}%;background:${Triage.LEVELS[x.p].color}"></div></div><b>${x.pct}%</b></div>
           <div class="small muted" style="margin:-2px 0 6px">${x.n} çagyryş · ortaça ${x.avg.toFixed(1)} min</div>`).join('')}
@@ -317,7 +317,7 @@
 
   // ---- Audit žurnaly ----
   function renderAudit(state) {
-    $('t-audit').innerHTML = `<div class="sec"><div class="alert info">${UI.ic('shield-check')}<span>Her bir hereket — kim, haçan we näme edendigi — žurnala ýazylýar. Şahsy maglumata (telefon) elýeterlilik hem bellenýär.</span></div></div>
+    $('t-audit').innerHTML = `<div class="sec"><div class="alert info">${UI.ic('shield-check')}<span>Kimiň, haçan we näme edendigi žurnala ýazylýar. Telefon belgisiniň açylmagy hem bellenýär.</span></div></div>
       <table class="audit">${state.audit.map(a => `<tr><td>${UI.fmtTime(a.t)}</td><td><div class="act">${UI.esc(a.action)}</div><div class="ref">${UI.ic('user')} ${UI.esc(a.actor)}${a.ref ? ' · ' + UI.esc(a.ref) : ''}</div></td></tr>`).join('') || `<tr><td colspan="2"><div class="empty"><span class="ico navy">${UI.ic('shield-check')}</span>Žurnal boş</div></td></tr>`}</table>`;
   }
 

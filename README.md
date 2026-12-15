@@ -1,6 +1,6 @@
 # ◷ Altyn Sagat
 
-**«Altyn Sagat» — tiz lukmançylyk kömegini çagyrmagyň, paýlamagyň we gözegçiliginiň integrirlenen sanly platformasy**
+**Altyn Sagat: tiz kömegi çagyrmak, brigadalary paýlamak we olary yzarlamak üçin sanly platforma.**
 
 > *Altyn sagadyň her minudy — adam ömri.*
 
@@ -21,14 +21,14 @@
 
 ## 2. Meseläniň beýany
 
-Lukmançylykda **«altyn sagat»** — agyr şikes, infarkt ýa-da insult ýüze çykandan soňky ilkinji 60 minut. Şu wagtda berlen kömek hassanyň diri galmagyna iň uly täsir edýär. Häzirki telefon arkaly çagyryşda wagt şu ýerlerde ýitýär:
+Lukmançylykda agyr şikesden, infarktdan ýa-da insultdan soňky ilkinji 60 minuda **«altyn sagat»** diýilýär. Şu wagtda berlen kömek hassanyň diri galmagyna has köp täsir edýär. Telefon arkaly çagyryşda wagt köplenç şu ýerlerde ýitýär:
 
-1. **Salgyny düşündirmek** — stres ýagdaýynda adam salgyny dogry aýdyp bilmeýär, şäherden daşarda salgy bolmaýar.
-2. **Ýagdaýy soramak** — her dispetçer soraglary dürli tertipde berýär, maglumat doly bolmaýar.
-3. **Boş brigadany gözlemek** — haýsy brigadanyň boşdugyny, haýsysynyň has ýakyndygyny anyklamak wagt alýar.
-4. **Aragatnaşygyň bolmazlygy** — raýat brigadanyň haçan geljegini bilmeýär; brigada ýolda täze maglumat alyp bilmeýär.
-5. **Elýeterlilik** — eşidiş ýa-da sözleýiş kynçylygy bolan adam 03-e jaň edip bilmeýär.
-6. **Internetiň bolmazlygy** — käbir ýerlerde mobil internet durnuksyz.
+1. **Salgyny düşündirmek.** Howsala düşen adam salgyny dogry aýdyp bilmeýär, şäherden daşarda bolsa takyk salgy köplenç ýok.
+2. **Ýagdaýy soramak.** Dispetçerler soraglary dürli tertipde berýär we käbir maglumat sorag edilmän galýar.
+3. **Boş brigadany gözlemek.** Haýsy brigadanyň boşdugyny we haýsysynyň ýakyndygyny anyklamak wagt alýar.
+4. **Aragatnaşyk.** Raýat brigadanyň haçan geljegini bilmeýär, brigada bolsa ýolda täze maglumat alyp bilmeýär.
+5. **Elýeterlilik.** Eşidiş ýa-da sözleýiş kynçylygy bolan adam 03-e jaň edip bilmeýär.
+6. **Internet.** Käbir ýerlerde mobil internet durnuksyz.
 
 ## 3. Maksatly ulanyjylar
 
@@ -41,7 +41,7 @@ Lukmançylykda **«altyn sagat»** — agyr şikes, infarkt ýa-da insult ýüze
 
 ## 4. Teklip edilýän çözgüt
 
-Üç programma bir ulgamda, wagtynda sinhronlaşdyrylýar:
+Ulgam üç programmadan ybarat. Olaryň birindäki üýtgeşme beýlekilerde derrew görünýär:
 
 ```
  RAÝAT                     DISPETÇER                         BRIGADA
@@ -77,29 +77,31 @@ Lukmançylykda **«altyn sagat»** — agyr şikes, infarkt ýa-da insult ýüze
 
 ## 6. Işleýiş ýörelgesi (algoritmler)
 
-**Ileri tutma derejesi** (`js/triage.js`) — düzgüne esaslanan, düşündirilýän algoritm:
+**Ileri tutma derejesi** (`js/triage.js`). Düzgünlere esaslanýar, her netijäniň sebäbi görkezilýär:
 - Dem almaýar / huşsuz / güýçli gan akma → **GYZYL** (reanimasiýa brigadasy gerek).
 - Ýürek, dem alyş, insult, ýol-ulag hadysasy → **GYZYL**; şikes, zäherlenme, çaga dogurmak → **SARY**; gyzgyn we beýlekiler → **ÝAŞYL**.
 - Bäbek → dereje bir basgançak ýokarlanýar; ýaşuly → ÝAŞYL-dan SARY-a.
 - Jogap näbelli bolsa → dereje SARY-dan pese düşmeýär (howpsuz tarap).
 - Her netijede «näme üçin» sebäpleri görkezilýär.
 
-**Brigada teklibi** (`js/dispatch.js`):
+**Brigada teklibi** (`js/dispatch.js`). Bal näçe az bolsa, brigada şonça laýyk:
 `bal = ETA + (reanimasiýa gerek, emma brigada R däl ? +5) + (R brigadasy ýeňil çagyryşa ? +3) − (çaga we pediatrik brigada ? 2)`
-**Köçeler boýunça ugur** (`js/routing.js`) — brigada «dikuçar ýaly» göni çyzyk bilen däl, **hakyky köçeler boýunça** hereket edýär:
+
+**Köçeler boýunça ugur** (`js/routing.js`). Brigada kartada köçeler boýunça hereket edýär:
 - Ähli boş brigadalardan hassa çenli ýol wagty **bir soragda** hasaplanýar (OSRM *table*) we brigada teklibi şol wagta esaslanýar.
 - Brigada ýola çykanda doly ugur (köçeleriň geometriýasy) alynýar; kartada brigada şol ugur boýunça hereket edýär, öňündäki galan ýol çyzylýar.
 - ETA = OSRM ýol wagty × 0.85 (signal bilen) × ýol hereketiniň koeffisiýenti (07–10 we 17–20: ×1.4; gije: ×0.8) + 1 min taýýarlyk.
-- **Internet ýok bolsa** — awtomatik ätiýaçlyk: göni aralyk × 1.35 ÷ 45 km/sag (ulgam işlemegini dowam edýär). Iň pes 3 bal görkezilýär; **karary dispetçer berýär**, ulgamyň teklibinden tapawutly saýlaw audit žurnalyna ýazylýar.
+- Ugur serweri jogap bermese, ETA göni aralykdan hasaplanýar (aralyk × 1.35 ÷ 45 km/sag) we ulgam işini dowam edýär.
+- Iň gowy 3 brigada görkezilýär. **Karary dispetçer berýär.** Ol başga brigadany saýlasa, bu audit žurnalyna ýazylýar.
 
 ## 7. Garaşylýan peýda
 
-- **Salgy we soraglar üçin** sarp edilýän wagtyň gysgalmagy — ýerleşiş awtomatik, soraglar standart.
-- **Brigada saýlamak** — sekuntlarda, obýektiw ölçegler bilen.
-- **Reanimasiýa brigadalaryny** agyr ýagdaýlar üçin boş saklamak.
-- Eşidiş/sözleýiş kynçylygy bolan raýatlar üçin **ilkinji gezek gönüden-göni elýeterlilik**.
-- Internet ýok ýerlerde hem işlemek (SMS).
-- Dolandyryş üçin **obýektiw statistika**: haýsy sagatlarda, haýsy etraplarda brigada gerek.
+- Salgy we soraglar üçin az wagt gidýär: ýerleşiş awtomatik kesgitlenýär, soraglar hemişe şol bir tertipde.
+- Brigada saýlananda ýol wagty, brigadanyň görnüşi we hassanyň ýagdaýy bir wagtda hasaba alynýar.
+- Reanimasiýa brigadalary ýeňil çagyryşlara iberilmeýär we agyr ýagdaýlar üçin boş galýar.
+- Eşidiş ýa-da sözleýiş kynçylygy bolan adam jaň etmän, ýazyp çagyryş iberip bilýär.
+- Internet ýok ýerde çagyryş SMS bilen iberilýär.
+- Dolandyryş haýsy sagatlarda we haýsy etraplarda brigadanyň köp gerekdigini görýär.
 
 > Peýdanyň san görkezijileri hakyky synagda (pilot) ölçenmelidir; prototipdäki statistika sintetik maglumatlara esaslanýar.
 
@@ -121,9 +123,9 @@ Lukmançylykda **«altyn sagat»** — agyr şikes, infarkt ýa-da insult ýüze
 ## 9. Tehniki amala aşyrylyşy
 
 - **Frontend:** HTML, CSS, JavaScript (gurnama gerek däl, islendik brauzerde işleýär).
-- **Dizaýn:** Inter şrifti, Uicons by Flaticon nyşanlary, ýeke-täk dizaýn ulgamy (reňkler, aralyklar, kölegeler); ähli serişdeler taslamanyň içinde — internetsiz hem işleýär.
+- **Dizaýn:** Inter şrifti we Uicons by Flaticon nyşanlary. Ähli faýllar taslamanyň içinde saklanýar, şonuň üçin interfeýs internetsiz hem açylýar.
 - **Karta:** Leaflet 1.9.4 + OpenStreetMap; internet ýok bolsa, karta fony çyzgy görnüşine geçýär, bellikler işlemegini dowam edýär.
-- **Sinhronlaşdyrma (prototip):** BroadcastChannel + localStorage — bir kompýuterdäki ähli ekranlar pursatda täzelenýär.
+- **Sinhronlaşdyrma (prototip):** BroadcastChannel we localStorage. Bir kompýuterdäki ähli ekranlar derrew täzelenýär.
 - **Hakyky ulgam üçin arhitektura:** API serweri + WebSocket, PostgreSQL, SMS şlýuzy (03), mobil programma (PWA), ýurt içindäki maglumat merkezi.
 
 ```
@@ -190,4 +192,4 @@ Galan ähli kod şu hakaton üçin topar tarapyndan täze ýazyldy (Düzgünnama
 
 ## 13. Jogapkärçilik
 
-Bu prototip **hakyky tiz kömek gullugyna birikdirilmedik** we diňe görkezme maksady bilen döredildi. Algoritmler **kliniki taýdan tassyklanmadyk**; gutarnykly karary hemişe dispetçer we lukman kabul edýär. Ähli bölümler, brigadalar, hassahanalar, telefon belgileri we çagyryşlar **sintetikdir**. Hakyky tiz kömek üçin — **03**.
+Bu prototip **hakyky tiz kömek gullugyna birikdirilmedik** we diňe görkezme maksady bilen döredildi. Algoritmler **kliniki taýdan tassyklanmadyk**; gutarnykly karary hemişe dispetçer we lukman kabul edýär. Ähli bölümler, brigadalar, hassahanalar, telefon belgileri we çagyryşlar **sintetikdir**. Hakyky tiz kömek gerek bolsa, **03** belgä jaň ediň.

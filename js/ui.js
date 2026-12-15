@@ -64,7 +64,7 @@
           'Elleriňizi döşüň ortasyna biri-biriniň üstünden goýuň.',
           'Minutda 100–120 gezek, 5–6 sm çuňluga güýçli basyň.',
           'Brigada gelýänçä ýa-da hassa dem alyp başlaýança bes etmäň.',
-          'Golaýda defibrillýator (AED) bar bolsa — ulanyň.',
+          'Golaýda defibrillýator (AED) bar bolsa, ulanyň.',
         ] },
         gan: { title: 'Güýçli gan akma', steps: [
           'Ýarany arassa mata bilen berk basyň.',
@@ -79,12 +79,12 @@
           'Kabul edýän dermanlary barada brigada habar beriň.',
         ] },
         dem: { title: 'Dem alyş kynçylygy', steps: [
-          'Hassany oturdyň, birneme öňe egdiriň — ýatyrmaň.',
+          'Hassany oturdyň we birneme öňe egdiriň. Ýatyrmaň.',
           'Penjiräni açyň, gysýan eşikleri gowşadyň.',
           'Lukman ýazan inhalýatory bar bolsa, ulanmaga kömek ediň.',
         ] },
         insult: { title: 'Insult alamatlary', steps: [
-          'Alamatlaryň BAŞLAN WAGTYNY ýazyp goýuň — bu bejergi üçin örän möhüm.',
+          'Alamatlaryň BAŞLAN WAGTYNY ýazyp goýuň. Lukmanlar muny bejergi üçin bilmeli.',
           'Iýmit, suw ýa-da derman bermäň.',
           'Gusýan bolsa, hassany gapdalyna ýatyryň.',
           'Hassany ýeke goýmaň.',
@@ -113,11 +113,11 @@
           'Ýeňil geýindiriň, otagy salkyn saklaň.',
           'Köp suwuklyk içiriň (huşy ýerinde bolsa).',
           'Gyzgyny ölçäň we wagtyny ýazyň.',
-          'Çagada gysma (titreme) bolsa — derrew dispetçere habar beriň.',
+          'Çagada gysma (titreme) bolsa, derrew dispetçere habar beriň.',
         ] },
         beyleki: { title: 'Umumy maslahat', steps: [
           'Hassany rahat we howpsuz ýagdaýda saklaň.',
-          'Ýagdaý üýtgese — derrew dispetçere ýazyň.',
+          'Ýagdaý üýtgese, derrew dispetçere ýazyň.',
         ] },
       };
       const list = [];

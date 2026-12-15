@@ -11,13 +11,13 @@
   // ---- Ýerleşiş ----
   function useDemoPoint(reason) {
     pos = Data.randomCityPoint(); posSource = 'DEMO';
-    $('locText').innerHTML = `<b>Aşgabat · ${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)}</b><span class="sub">Demo ýerleşiş — ${reason}</span>`;
+    $('locText').innerHTML = `<b>Aşgabat · ${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)}</b><span class="sub">Demo ýerleşiş: ${reason}</span>`;
   }
   function locate() {
     if (Store.Session.isDemo() || !navigator.geolocation) return useDemoPoint('Synag režimi');
     navigator.geolocation.getCurrentPosition(p => {
       const g = { lat: p.coords.latitude, lng: p.coords.longitude };
-      if (!Data.inCity(g)) return useDemoPoint('GPS Aşgabatdan daşarda — synag üçin şäher içinden nokat saýlandy');
+      if (!Data.inCity(g)) return useDemoPoint('GPS Aşgabatdan daşarda, synag üçin şäher içinden nokat saýlandy');
       pos = g; posSource = 'GPS';
       $('locText').innerHTML = `<b>GPS · ${g.lat.toFixed(5)}, ${g.lng.toFixed(5)}</b><span class="sub">Takyklyk ±${Math.round(p.coords.accuracy)} m</span>`;
     }, () => useDemoPoint('GPS rugsady berilmedi'), { timeout: 5000, enableHighAccuracy: true });

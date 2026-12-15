@@ -46,7 +46,7 @@
 
     if (a.conscious == null || a.breathing == null) {
       if (priority > 2) priority = 2;
-      reasons.push('Käbir jogaplar näbelli — dispetçer anyklamaly');
+      reasons.push('Käbir jogaplar näbelli, dispetçer anyklamaly');
     }
 
     if (a.ageGroup === 'bebek' && priority > 1) { priority -= 1; reasons.push('Bäbek — dereje ýokarlandyryldy'); }

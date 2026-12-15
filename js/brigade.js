@@ -71,7 +71,7 @@
     $('jobHead').className = 'hd p' + t.priority;
     $('jobHead').innerHTML = `<span class="ico lg">${UI.ic(cat.icon, true)}</span><div class="grow"><b>${t.level.label}</b><div class="small" style="opacity:.85">${c.id} · ${b.id} · ${Data.BRIGADE_TYPES[b.type].label}</div></div>`;
     $('jobInfo').innerHTML = `
-      ${c.textOnly ? `<div class="alert txt" style="margin-bottom:10px">${UI.ic('ear-deaf')}<span>Çagyran adamyň eşidiş/sözleýiş kynçylygy bar — ýazmaça aragatnaşyk.</span></div>` : ''}
+      ${c.textOnly ? `<div class="alert txt" style="margin-bottom:10px">${UI.ic('ear-deaf')}<span>Çagyran adamyň eşidiş ýa-da sözleýiş kynçylygy bar. Diňe ýazyşyň.</span></div>` : ''}
       <div class="kv">
         <div>Ýagdaý</div><div><b>${cat.label}</b></div>
         <div>Ýaşy</div><div>${(Triage.AGE_GROUPS[c.answers.ageGroup] || {}).label || '—'}</div>
