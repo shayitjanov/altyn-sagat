@@ -1,15 +1,183 @@
-# Altyn Sagat
+# ◷ Altyn Sagat
 
 **«Altyn Sagat» — tiz lukmançylyk kömegini çagyrmagyň, paýlamagyň we gözegçiliginiň integrirlenen sanly platformasy**
 
 > *Altyn sagadyň her minudy — adam ömri.*
 
-Myrat Garryýew adyndaky Türkmenistanyň Döwlet lukmançylyk uniwersitetiniň «Tiz kömek hyzmatlaryny sanlylaşdyrmak» atly hakaton bäsleşigi üçin taýýarlanan taslama (15.12.2026).
+🔗 **Janly demo:** https://shayitjanov.github.io/altyn-sagat/ → «Doly demo»
+📍 Myrat Garryýew adyndaky TDLU · «Tiz kömek hyzmatlaryny sanlylaşdyrmak» hakatony · 15.12.2026
 
-## Taslama barada
+---
 
-Lukmançylykda «altyn sagat» — şikes ýa-da ýiti ýagdaý ýüze çykandan soňky ilkinji 60 minut bolup, bu wagtda berlen kömek hassanyň diri galmagyna iň uly täsir edýär. Altyn Sagat platformasy bu sagadyň her basgançagyny gysgaltmaga gönükdirilendir: çagyryş → dispetçer → brigada.
+## 1. Topar
 
-## Ýagdaýy
+| | Ady | ÝOJ, ugry, ýyly |
+|---|---|---|
+| 1 | *[doldurylmaly]* | |
+| 2 | *[doldurylmaly]* | |
+| 3 | *[doldurylmaly]* | |
 
-🚧 Taslama hakaton dowamynda işlenip taýýarlanylýar.
+Ýolbaşçy mugallym: *[doldurylmaly]*
+
+## 2. Meseläniň beýany
+
+Lukmançylykda **«altyn sagat»** — agyr şikes, infarkt ýa-da insult ýüze çykandan soňky ilkinji 60 minut. Şu wagtda berlen kömek hassanyň diri galmagyna iň uly täsir edýär. Häzirki telefon arkaly çagyryşda wagt şu ýerlerde ýitýär:
+
+1. **Salgyny düşündirmek** — stres ýagdaýynda adam salgyny dogry aýdyp bilmeýär, şäherden daşarda salgy bolmaýar.
+2. **Ýagdaýy soramak** — her dispetçer soraglary dürli tertipde berýär, maglumat doly bolmaýar.
+3. **Boş brigadany gözlemek** — haýsy brigadanyň boşdugyny, haýsysynyň has ýakyndygyny anyklamak wagt alýar.
+4. **Aragatnaşygyň bolmazlygy** — raýat brigadanyň haçan geljegini bilmeýär; brigada ýolda täze maglumat alyp bilmeýär.
+5. **Elýeterlilik** — eşidiş ýa-da sözleýiş kynçylygy bolan adam 03-e jaň edip bilmeýär.
+6. **Internetiň bolmazlygy** — käbir ýerlerde mobil internet durnuksyz.
+
+## 3. Maksatly ulanyjylar
+
+| Ulanyjy | Näme alýar |
+|---|---|
+| 🆘 **Raýat** (hassa ýa-da ýanyndaky adam) | Bir basyşda çagyryş, brigadany janly yzarlamak, ilkinji kömek maslahaty |
+| 🖥️ **Dispetçer** | Standart maglumat, ileri tutma derejesi, brigada teklibi, karta, statistika |
+| 🚑 **Tiz kömek brigadasy** | Tabşyryk kartasy, ugur, hassahana teklibi |
+| 🏥 **Dolandyryş / hassahana** | Statistika, hasabat, hassanyň gelýändigi barada öňünden habar |
+
+## 4. Teklip edilýän çözgüt
+
+Üç programma bir ulgamda, wagtynda sinhronlaşdyrylýar:
+
+```
+ RAÝAT                     DISPETÇER                         BRIGADA
+ ─────                     ─────────                         ───────
+ SOS düwmesi        ──►    Çagyryş nobata düşýär (ses)
+ GPS ýerleşiş              Ileri tutma: GYZYL/SARY/ÝAŞYL
+ Suratly soraglar          «Näme üçin?» düşündirişi
+ (ýa-da SMS — internetsiz) Brigada teklibi (ETA, görnüş)
+                           DISPETÇER KARAR BERÝÄR  ──►      Tabşyryk + karta
+ ETA, ýagdaý        ◄──    Janly karta                ◄──   Ýolda → Ýetdi
+ Ilkinji kömek             Söhbetdeşlik (diňe tekst)        Hassahana teklibi
+ Söhbetdeşlik       ◄──►                                    Tamamlandy → anonimleşdirilýär
+```
+
+## 5. Esasy funksiýalar
+
+| # | Funksiýa | Bäsleşigiň ugry (3.1) | Ýagdaýy |
+|---|---|---|---|
+| 1 | SOS düwmesi, 3 basyşda çagyryş, «soraglary geçip derrew iber» | Ykjam interfeýs | ✅ Taýýar |
+| 2 | Ýerleşişi GPS arkaly awtomatik kesgitlemek | Ýerleşişi kesgitlemek | ✅ Taýýar |
+| 3 | Standart suratly soraglar (huşy, dem alşy, gan akma, ýaşy) | Ilkinji maglumatlary standartlaşdyrmak | ✅ Taýýar |
+| 4 | Ileri tutma derejesi + düşündiriş, dispetçer üýtgedip bilýär | Çagyryşlary kabul etmek we paýlamak | ✅ Taýýar |
+| 5 | Brigada teklibi: aralyk × ýol hereketi × brigadanyň görnüşi | Brigada saýlamagyň algoritmi | ✅ Taýýar |
+| 6 | Ýol hereketiniň dykyz sagatlaryny hasaba alýan ETA | Ugur meýilleşdiriş | ✅ Taýýar (ýönekeý model) |
+| 7 | Janly karta, brigadalaryň hereketi, ýylylyk kartasy | Dolandyryş paneli | ✅ Taýýar |
+| 8 | Statistika, maksat wagtyna laýyklyk, CSV hasabat | Statistika we hasabat moduly | ✅ Taýýar |
+| 9 | Raýat ↔ dispetçer söhbetdeşligi | Ygtybarly maglumat alyş-çalşygy | ✅ Taýýar |
+| 10 | Diňe tekst režimi (eşidiş/sözleýiş kynçylygy) | Elýeterli interfeýs | ✅ Taýýar |
+| 11 | Internetsiz çagyryş — 60 belgilik SMS, dispetçerde awtomatik açylýar | Internetsiz işlemek | ✅ Taýýar (SMS iberiş simulýasiýa) |
+| 12 | Ilkinji kömek görkezmeleri (reanimasiýa, gan akma, insult…) | Innowasion çözgüt | ✅ Taýýar |
+| 13 | Hassahana teklibi we öňünden habar bermek | Maglumat alyş-çalşygy | ✅ Taýýar (habar — ulgamyň içinde) |
+| 14 | Rollar, audit žurnaly, telefon belgisini gizlemek, awtomatik anonimleşdirme | Maglumat howpsuzlygy | ✅ Taýýar (prototip derejesinde) |
+
+## 6. Işleýiş ýörelgesi (algoritmler)
+
+**Ileri tutma derejesi** (`js/triage.js`) — düzgüne esaslanan, düşündirilýän algoritm:
+- Dem almaýar / huşsuz / güýçli gan akma → **GYZYL** (reanimasiýa brigadasy gerek).
+- Ýürek, dem alyş, insult, ýol-ulag hadysasy → **GYZYL**; şikes, zäherlenme, çaga dogurmak → **SARY**; gyzgyn we beýlekiler → **ÝAŞYL**.
+- Bäbek → dereje bir basgançak ýokarlanýar; ýaşuly → ÝAŞYL-dan SARY-a.
+- Jogap näbelli bolsa → dereje SARY-dan pese düşmeýär (howpsuz tarap).
+- Her netijede «näme üçin» sebäpleri görkezilýär.
+
+**Brigada teklibi** (`js/dispatch.js`):
+`bal = ETA + (reanimasiýa gerek, emma brigada R däl ? +5) + (R brigadasy ýeňil çagyryşa ? +3) − (çaga we pediatrik brigada ? 2)`
+ETA = göni aralyk × 1.35 (ýol koeffisiýenti) ÷ 45 km/sag × ýol hereketiniň koeffisiýenti (07–10 we 17–20: ×1.4; gije: ×0.8) + 1 min taýýarlyk. Iň pes 3 bal görkezilýär; **karary dispetçer berýär**, ulgamyň teklibinden tapawutly saýlaw audit žurnalyna ýazylýar.
+
+## 7. Garaşylýan peýda
+
+- **Salgy we soraglar üçin** sarp edilýän wagtyň gysgalmagy — ýerleşiş awtomatik, soraglar standart.
+- **Brigada saýlamak** — sekuntlarda, obýektiw ölçegler bilen.
+- **Reanimasiýa brigadalaryny** agyr ýagdaýlar üçin boş saklamak.
+- Eşidiş/sözleýiş kynçylygy bolan raýatlar üçin **ilkinji gezek gönüden-göni elýeterlilik**.
+- Internet ýok ýerlerde hem işlemek (SMS).
+- Dolandyryş üçin **obýektiw statistika**: haýsy sagatlarda, haýsy etraplarda brigada gerek.
+
+> Peýdanyň san görkezijileri hakyky synagda (pilot) ölçenmelidir; prototipdäki statistika sintetik maglumatlara esaslanýar.
+
+## 8. Howpsuzlyk we maglumatlary goramak
+
+| Çäre | Prototipde | Hakyky ulgamda |
+|---|---|---|
+| Hakyky şahsy/lukmançylyk maglumatlary | ❌ Ulanylmaýar — ähli maglumatlar sintetik | Kanuny esasda, razylyk bilen |
+| Rola esaslanan elýeterlilik | ✅ Dispetçer / brigada PIN bilen | Iki basgançakly tassyklama, serwerde barlag |
+| Audit žurnaly | ✅ Her hereket: kim, haçan, näme | Üýtgedip bolmaýan serwer žurnaly |
+| Telefon belgisi | ✅ Gizlenen; açylanda žurnala ýazylýar | Şol bir |
+| Maglumatlary azaltmak | ✅ Diňe zerur soraglar, at-familiýa soralmaýar | Şol bir |
+| Awtomatik anonimleşdirme | ✅ Tamamlananda telefon, bellik, ýazyşmalar aýrylýar, koordinatlar ~100 m çenli tegeleklenýär | + saklamak möhleti syýasaty |
+| XSS goragy | ✅ Ähli ulanyjy teksti zyýansyzlandyrylýar (synag bilen barlanan) | + CSP |
+| Şifrlemek | HTTPS (GitHub Pages) | TLS + maglumat bazasynda şifrlemek, ýurt içindäki serwer |
+| Lukmançylyk howpsuzlygy | ✅ Algoritmler diňe teklip; dispetçer derejäni we brigadany üýtgedip bilýär | + kliniki barlag we tassyklama |
+
+## 9. Tehniki amala aşyrylyşy
+
+- **Frontend:** HTML, CSS, JavaScript (gurnama gerek däl, islendik brauzerde işleýär).
+- **Karta:** Leaflet 1.9.4 + OpenStreetMap; internet ýok bolsa, karta fony çyzgy görnüşine geçýär, bellikler işlemegini dowam edýär.
+- **Sinhronlaşdyrma (prototip):** BroadcastChannel + localStorage — bir kompýuterdäki ähli ekranlar pursatda täzelenýär.
+- **Hakyky ulgam üçin arhitektura:** API serweri + WebSocket, PostgreSQL, SMS şlýuzy (03), mobil programma (PWA), ýurt içindäki maglumat merkezi.
+
+```
+altyn-sagat/
+├── index.html        Baş sahypa
+├── demo.html         Üç ekran bilelikde (prezentasiýa üçin)
+├── citizen.html      Raýat programmasy
+├── dispatcher.html   Dispetçer paneli
+├── brigade.html      Brigada programmasy
+├── js/
+│   ├── triage.js     Ileri tutma algoritmi
+│   ├── dispatch.js   ETA we brigada teklibi
+│   ├── sms.js        Internetsiz SMS kodlaýjy
+│   ├── store.js      Ýagdaý, sinhronlaşdyrma, audit
+│   ├── data.js       Sintetik maglumatlar
+│   └── ui.js, citizen.js, dispatcher.js, brigade.js
+├── tests/
+│   ├── run.js        Algoritm synaglary (18)
+│   └── e2e.html      Doly ssenariý synagy (20)
+└── vendor/leaflet/   Karta kitaphanasy
+```
+
+## 10. Işletmek
+
+**Onlaýn:** https://shayitjanov.github.io/altyn-sagat/
+
+**Kompýuterde (internetsiz hem):**
+```bash
+git clone https://github.com/shayitjanov/altyn-sagat.git
+cd altyn-sagat
+python -m http.server 8000
+# brauzerde: http://localhost:8000/demo.html
+```
+
+**Demo ssenariýi:** Doly demo → raýatda **SOS** → kategoriýa → soraglar → **Iber** → dispetçerde çagyryş peýda bolýar (ses) → «★» teklibi **Belle** → brigadada **Kabul et** → karta boýunça hereket → **Ýetdim** → **Hassahana äkit** → **Tamamla**. Goşmaça: «Internet ýok» → SMS; «Diňe tekst» → söhbetdeşlik; Statistika we Žurnal bölümleri.
+Demo PIN-ler (aýratyn sahypalarda): dispetçer `0303`, brigada `1111`.
+
+**Synaglar:**
+```bash
+node tests/run.js                              # 18 algoritm synagy
+# http://localhost:8000/tests/e2e.html         # 20 doly ssenariý synagy
+```
+
+## 11. Geljekde ösdürmek
+
+1. **Pilot:** Aşgabadyň bir etrabynda, hakyky dispetçerler bilen (kagyz/telefon ulgamy bilen deňeşdirip, wagt tygşytlylygyny ölçemek).
+2. Serwer, şifrlenen maglumat bazasy, 03 SMS şlýuzy, hakyky ýol hereketi maglumatlary bilen ugur meýilleşdiriş.
+3. Lukmanlar bilen bilelikde triage soraglaryny kliniki taýdan tassyklamak.
+4. Hassahanalaryň kabul bölümleri üçin panel (boş orunlar, hassanyň gelýändigi barada habar).
+5. Welaýatlara giňeltmek, rus dilindäki interfeýs, ses bilen çagyryş, akylly sagat/ýykylmany duýmak.
+
+## 12. Ulanylan açyk çeşmeler
+
+| Çeşme | Ygtyýarnama | Näme üçin |
+|---|---|---|
+| [Leaflet](https://leafletjs.com) 1.9.4 | BSD-2-Clause | Karta |
+| [OpenStreetMap](https://www.openstreetmap.org) karta bölekleri | ODbL, © OpenStreetMap goşant berijileri | Karta fony |
+
+Galan ähli kod şu hakaton üçin topar tarapyndan täze ýazyldy (Düzgünnama 6.7). Taslamanyň ösüş taryhy commit-lerde görünýär.
+
+## 13. Jogapkärçilik
+
+Bu prototip **hakyky tiz kömek gullugyna birikdirilmedik** we diňe görkezme maksady bilen döredildi. Algoritmler **kliniki taýdan tassyklanmadyk**; gutarnykly karary hemişe dispetçer we lukman kabul edýär. Ähli bölümler, brigadalar, hassahanalar, telefon belgileri we çagyryşlar **sintetikdir**. Hakyky tiz kömek üçin — **03**.
