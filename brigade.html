@@ -4,25 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Altyn Sagat — Brigada</title>
-<meta name="theme-color" content="#0b2545">
+<meta name="theme-color" content="#0a2540">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="vendor/inter/inter.css">
+<link rel="stylesheet" href="vendor/uicons/regular-rounded.css">
+<link rel="stylesheet" href="vendor/uicons/solid-rounded.css">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body class="phone">
 <div class="login hidden" id="login">
   <div class="login-card">
-    <div class="logo" style="color:var(--navy)"><div class="dot">◷</div>Altyn Sagat</div>
+    <div class="brand"><img src="img/logo.svg" alt="">Altyn Sagat</div>
     <h3>Brigada girişi</h3>
     <input type="password" id="lgPin" placeholder="PIN kod" inputmode="numeric">
-    <button class="btn gold block" id="lgBtn">Gir</button>
-    <div class="small muted" id="lgMsg">Prototip: PIN <b>1111</b>.</div>
+    <button class="btn gold block" id="lgBtn"><i class="fi fi-rr-sign-in-alt"></i> Gir</button>
+    <div class="note" id="lgMsg"><i class="fi fi-rr-lock"></i><span>Prototip: PIN <b>1111</b>.</span></div>
   </div>
 </div>
 
 <div class="phone-app">
-  <div class="phone-head">
-    <div class="logo"><div class="dot">◷</div>Brigada</div>
-    <select id="brigSel" style="width:auto;padding:6px;font-size:12px"></select>
+  <div class="phone-head dark">
+    <div class="brand"><img src="img/logo.svg" alt="">Brigada</div>
+    <select id="brigSel" class="brig-sel"></select>
   </div>
   <section class="screen">
     <div id="idle"></div>
@@ -41,12 +45,12 @@
 </div>
 
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="js/data.js?v=3"></script>
-<script src="js/triage.js?v=3"></script>
-<script src="js/dispatch.js?v=3"></script>
-<script src="js/sms.js?v=3"></script>
-<script src="js/store.js?v=3"></script>
-<script src="js/ui.js?v=3"></script>
-<script src="js/brigade.js?v=3"></script>
+<script src="js/data.js?v=6"></script>
+<script src="js/triage.js?v=6"></script>
+<script src="js/dispatch.js?v=6"></script>
+<script src="js/sms.js?v=6"></script>
+<script src="js/store.js?v=6"></script>
+<script src="js/ui.js?v=6"></script>
+<script src="js/brigade.js?v=6"></script>
 </body>
 </html>

@@ -4,26 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Altyn Sagat — Doly demo</title>
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/inter/inter.css">
+<link rel="stylesheet" href="vendor/uicons/regular-rounded.css">
+<link rel="stylesheet" href="vendor/uicons/solid-rounded.css">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
-<body style="background:#0e1b30">
-<div class="topbar">
-  <a href="index.html" class="logo" style="color:#fff;text-decoration:none"><div class="dot">◷</div>Altyn Sagat <span class="sub">· Doly demo: raýat → dispetçer → brigada</span></a>
-  <div class="grow"></div>
-  <span class="chip">Ähli maglumatlar sintetik</span>
-  <button class="btn ghost sm" style="color:#fff;border-color:rgba(255,255,255,.3)" id="reload">⟲ Ekranlary täzele</button>
+<body class="demo-body">
+<div class="topbar" style="background:transparent">
+  <a href="index.html" class="brand" style="color:#fff"><img src="img/logo.svg" alt="">Altyn Sagat<span class="divider"></span><span class="sub">Doly demo</span></a>
+  <div class="chips grow" style="justify-content:center">
+    <span class="chip"><i class="fi fi-rr-siren-on"></i> Raýat</span><i class="fi fi-rr-arrow-right" style="color:rgba(255,255,255,.35)"></i>
+    <span class="chip"><i class="fi fi-rr-headset"></i> Dispetçer</span><i class="fi fi-rr-arrow-right" style="color:rgba(255,255,255,.35)"></i>
+    <span class="chip"><i class="fi fi-rr-ambulance"></i> Brigada</span>
+  </div>
+  <span class="chip"><i class="fi fi-rr-shield-check"></i> Ähli maglumatlar sintetik</span>
+  <button class="btn glass sm" id="reload"><i class="fi fi-rr-refresh"></i> Ekranlary täzele</button>
 </div>
 <div class="demo">
   <div class="col">
-    <div class="lbl"><span class="n">1</span>Raýat — SOS çagyryşy</div>
+    <div class="lbl"><span class="n">1</span>Raýat <span class="s">· SOS çagyryşy</span></div>
     <div class="frame"><iframe src="citizen.html?demo=1" title="Raýat"></iframe></div>
   </div>
   <div class="col">
-    <div class="lbl"><span class="n">2</span>Dispetçer — kabul etmek, baha bermek, brigada bellemek</div>
+    <div class="lbl"><span class="n">2</span>Dispetçer <span class="s">· kabul etmek, baha bermek, brigada bellemek</span></div>
     <div class="frame wide"><iframe src="dispatcher.html?demo=1" title="Dispetçer"></iframe></div>
   </div>
   <div class="col">
-    <div class="lbl"><span class="n">3</span>Tiz kömek brigadasy</div>
+    <div class="lbl"><span class="n">3</span>Tiz kömek brigadasy <span class="s">· tabşyryk we ugur</span></div>
     <div class="frame"><iframe src="brigade.html?demo=1" title="Brigada"></iframe></div>
   </div>
 </div>

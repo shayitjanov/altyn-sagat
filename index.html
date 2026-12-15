@@ -5,68 +5,103 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Altyn Sagat — Tiz kömegiň sanly platformasy</title>
 <meta name="description" content="Tiz lukmançylyk kömegini çagyrmagyň, paýlamagyň we gözegçiliginiň integrirlenen sanly platformasy">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/inter/inter.css">
+<link rel="stylesheet" href="vendor/uicons/regular-rounded.css">
+<link rel="stylesheet" href="vendor/uicons/solid-rounded.css">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
-<body>
+<body class="landing">
 <header class="hero">
-  <div class="big-logo">◷</div>
+  <nav class="nav">
+    <span class="brand"><img src="img/logo.svg" alt="">Altyn Sagat</span>
+    <a href="https://github.com/shayitjanov/altyn-sagat"><i class="fi fi-rr-code-branch"></i> GitHub</a>
+  </nav>
+  <img class="big-logo" src="img/logo.svg" alt="Altyn Sagat">
+  <div class="eyebrow"><i class="fi fi-rr-graduation-cap"></i> TDLU · «Tiz kömek hyzmatlaryny sanlylaşdyrmak» hakatony · 2026</div>
   <h1>ALTYN <span>SAGAT</span></h1>
   <p class="lead">Tiz lukmançylyk kömegini çagyrmagyň, paýlamagyň we gözegçiliginiň integrirlenen sanly platformasy</p>
   <div class="slogan">«Altyn sagadyň her minudy — adam ömri»</div>
+  <div class="cta">
+    <a class="btn gold lg" href="demo.html"><i class="fi fi-sr-play"></i> Doly demony aç</a>
+    <a class="btn glass lg" href="#nam"><i class="fi fi-rr-info"></i> Taslama barada</a>
+  </div>
 </header>
 
-<div class="wrap">
+<main class="wrap">
   <div class="cards">
-    <a class="card main" href="demo.html"><span class="ic">▶</span><b>Doly demo</b><span class="small">Üç ekran bilelikde: raýat, dispetçer, brigada</span></a>
-    <a class="card" href="citizen.html"><span class="ic">🆘</span><b>Raýat</b><span class="small muted">Bir basyşda tiz kömek çagyrmak</span></a>
-    <a class="card" href="dispatcher.html"><span class="ic">🖥️</span><b>Dispetçer</b><span class="small muted">Karta, nobat, brigada teklibi (PIN 0303)</span></a>
-    <a class="card" href="brigade.html"><span class="ic">🚑</span><b>Brigada</b><span class="small muted">Tabşyryk, ugur, ýagdaý (PIN 1111)</span></a>
+    <a class="card main" href="demo.html">
+      <span class="ico lg"><i class="fi fi-sr-play"></i></span>
+      <b>Doly demo</b><span class="d">Üç ekran bilelikde: raýat, dispetçer we brigada</span>
+      <span class="go">Açmak <i class="fi fi-rr-arrow-right"></i></span></a>
+    <a class="card" href="citizen.html">
+      <span class="ico lg red"><i class="fi fi-sr-siren-on"></i></span>
+      <b>Raýat</b><span class="d">Bir basyşda tiz kömek çagyrmak</span>
+      <span class="go">Açmak <i class="fi fi-rr-arrow-right"></i></span></a>
+    <a class="card" href="dispatcher.html">
+      <span class="ico lg navy"><i class="fi fi-sr-headset"></i></span>
+      <b>Dispetçer</b><span class="d">Karta, nobat, brigada teklibi · PIN <span class="pin">0303</span></span>
+      <span class="go">Açmak <i class="fi fi-rr-arrow-right"></i></span></a>
+    <a class="card" href="brigade.html">
+      <span class="ico lg green"><i class="fi fi-sr-ambulance"></i></span>
+      <b>Brigada</b><span class="d">Tabşyryk, ugur, ýagdaý · PIN <span class="pin">1111</span></span>
+      <span class="go">Açmak <i class="fi fi-rr-arrow-right"></i></span></a>
   </div>
 
-  <section class="section">
+  <section class="section" id="nam">
+    <div class="kicker">Mesele</div>
     <h2>«Altyn sagat» näme?</h2>
-    <div class="feat" style="grid-template-columns:2fr 1fr">
-      <div>Lukmançylykda <b style="display:inline">«altyn sagat»</b> — agyr şikes, infarkt ýa-da insult ýüze çykandan soňky ilkinji 60 minut. Şu wagtyň içinde berlen kömek hassanyň diri galmagyna iň uly täsir edýär. Her ýitirilen minut — salgyny düşündirmek, ýagdaýy soramak, boş brigadany gözlemek — hassanyň ömrüne howp salýar.<br><br>
-      <b style="display:inline">Altyn Sagat</b> şu zynjyryň her basgançagyny sanly ýol bilen gysgaldýar: ýerleşiş awtomatik kesgitlenýär, ýagdaý standart soraglar bilen bahalandyrylýar, iň laýyk brigada teklip edilýär we ähli taraplar biri-birini wagtynda görýär.</div>
-      <div class="flow" style="flex-direction:column">
-        <div><b>1</b>Çagyryş — 3 basyş</div>
-        <div><b>2</b>Baha bermek — awtomatik</div>
-        <div><b>3</b>Brigada — teklip + dispetçeriň karary</div>
-        <div><b>4</b>Ýetmek — janly yzarlamak</div>
+    <div class="split">
+      <div class="prose">
+        <p>Lukmançylykda <b>«altyn sagat»</b> — agyr şikes, infarkt ýa-da insult ýüze çykandan soňky ilkinji 60 minut. Şu wagtyň içinde berlen kömek hassanyň diri galmagyna iň uly täsir edýär.</p>
+        <p>Her ýitirilen minut — salgyny düşündirmek, ýagdaýy soramak, boş brigadany gözlemek — hassanyň ömrüne howp salýar.</p>
+        <p><b>Altyn Sagat</b> şu zynjyryň her basgançagyny sanly ýol bilen gysgaldýar: ýerleşiş awtomatik kesgitlenýär, ýagdaý standart soraglar bilen bahalandyrylýar, iň laýyk brigada teklip edilýär we ähli taraplar biri-birini wagtynda görýär.</p>
+      </div>
+      <div class="timeline-v">
+        <div class="it"><span class="ico red"><i class="fi fi-sr-siren-on"></i></span><div><b>Çagyryş</b><span>3 basyş · GPS ýerleşiş awtomatik</span></div></div>
+        <div class="it"><span class="ico amber"><i class="fi fi-sr-heart-rate"></i></span><div><b>Baha bermek</b><span>Ileri tutma derejesi · «näme üçin» düşündirişi</span></div></div>
+        <div class="it"><span class="ico navy"><i class="fi fi-sr-headset"></i></span><div><b>Brigada bellemek</b><span>Ulgamyň teklibi · dispetçeriň karary</span></div></div>
+        <div class="it"><span class="ico green"><i class="fi fi-sr-ambulance"></i></span><div><b>Ýetmek</b><span>Janly yzarlamak · hassahana öňünden habarly</span></div></div>
       </div>
     </div>
   </section>
 
   <section class="section">
+    <div class="kicker">Çözgüt</div>
     <h2>Mümkinçilikler</h2>
+    <p class="intro">Raýatdan brigada çenli doly zynjyr — bir ulgamda, wagtynda sinhronlaşdyrylýar.</p>
     <div class="feat">
-      <div><b>🆘 Bir basyşda çagyryş</b>SOS düwmesi, suratly soraglar, GPS boýunça ýerleşiş — salgyny düşündirmegiň zerurlygy ýok.</div>
-      <div><b>🚦 Ileri tutma derejesi</b>Gyzyl / sary / ýaşyl — her netijäniň «näme üçin» düşündirişi bilen. Dispetçer derejäni üýtgedip biler.</div>
-      <div><b>🚑 Akylly brigada teklibi</b>Aralyk, ýol hereketi, brigadanyň görnüşi (reanimasiýa / umumy / pediatrik) we boşlugy hasaba alynýar.</div>
-      <div><b>🧏 Elýeterlilik</b>Eşidiş we sözleýiş kynçylygy bolanlar üçin diňe tekst režimi — jaň etmezden doly aragatnaşyk.</div>
-      <div><b>📵 Internetsiz işlemek</b>Internet ýok bolsa, çagyryş 60 belgilik SMS bilen iberilýär we dispetçerde awtomatik açylýar.</div>
-      <div><b>🩺 Ilkinji kömek maslahaty</b>Brigada gelýänçä ýagdaýa laýyk gysga görkezmeler (reanimasiýa, gan akma, insult…).</div>
-      <div><b>🗺️ Janly karta</b>Çagyryşlar, brigadalaryň hereketi, hassahanalar, ýylylyk kartasy.</div>
-      <div><b>📊 Statistika we hasabat</b>Sagatlar, kategoriýalar, maksat wagtyna laýyklyk; anonim CSV hasabat.</div>
-      <div><b>🔐 Howpsuzlyk</b>Rollar, audit žurnaly, telefon belgisini gizlemek, tamamlanandan soň awtomatik anonimleşdirmek.</div>
+      <div><span class="ico red"><i class="fi fi-rr-siren-on"></i></span><b>Bir basyşda çagyryş</b><p>SOS düwmesi, suratly soraglar, GPS boýunça ýerleşiş — salgyny düşündirmegiň zerurlygy ýok.</p></div>
+      <div><span class="ico amber"><i class="fi fi-rr-heart-rate"></i></span><b>Ileri tutma derejesi</b><p>Gyzyl / sary / ýaşyl — her netijäniň «näme üçin» düşündirişi bilen. Dispetçer derejäni üýtgedip biler.</p></div>
+      <div><span class="ico navy"><i class="fi fi-rr-ambulance"></i></span><b>Akylly brigada teklibi</b><p>Aralyk, ýol hereketi, brigadanyň görnüşi (reanimasiýa / umumy / pediatrik) we boşlugy hasaba alynýar.</p></div>
+      <div><span class="ico violet"><i class="fi fi-rr-ear-deaf"></i></span><b>Elýeterlilik</b><p>Eşidiş we sözleýiş kynçylygy bolanlar üçin diňe tekst režimi — jaň etmezden doly aragatnaşyk.</p></div>
+      <div><span class="ico amber"><i class="fi fi-rr-wifi-slash"></i></span><b>Internetsiz işlemek</b><p>Internet ýok bolsa, çagyryş 60 belgilik SMS bilen iberilýär we dispetçerde awtomatik açylýar.</p></div>
+      <div><span class="ico gold"><i class="fi fi-rr-hand-holding-medical"></i></span><b>Ilkinji kömek maslahaty</b><p>Brigada gelýänçä ýagdaýa laýyk gysga görkezmeler: reanimasiýa, gan akma, insult we başgalar.</p></div>
+      <div><span class="ico blue"><i class="fi fi-rr-map-marker"></i></span><b>Janly karta</b><p>Çagyryşlar, brigadalaryň hereketi, hassahanalar we ýylylyk kartasy bir ekranda.</p></div>
+      <div><span class="ico navy"><i class="fi fi-rr-chart-histogram"></i></span><b>Statistika we hasabat</b><p>Sagatlar, kategoriýalar, maksat wagtyna laýyklyk; anonim CSV hasabat.</p></div>
+      <div><span class="ico green"><i class="fi fi-rr-shield-check"></i></span><b>Howpsuzlyk</b><p>Rollar, audit žurnaly, telefon belgisini gizlemek, tamamlanandan soň awtomatik anonimleşdirmek.</p></div>
     </div>
   </section>
 
   <section class="section">
-    <h2>Jogapkärçilik we çäklendirmeler</h2>
-    <div class="feat" style="grid-template-columns:1fr">
-      <div>
-        • Bu prototip <b style="display:inline">hakyky tiz kömek gullugyna birikdirilmedik</b> we diňe görkezme maksady bilen döredildi. Hakyky tiz kömek üçin <b style="display:inline">03</b> belgä jaň ediň.<br>
-        • Ileri tutma derejesi we brigada teklibi <b style="display:inline">kliniki taýdan tassyklanmadyk kömekçi algoritmlerdir</b>. Gutarnykly karary hemişe dispetçer we lukman kabul edýär.<br>
-        • Ähli bölümler, brigadalar, hassahanalar, telefon belgileri we çagyryşlar <b style="display:inline">sintetikdir</b> — hakyky şahsy ýa-da lukmançylyk maglumatlary ulanylmady.
-      </div>
+    <div class="kicker">Jogapkärçilik</div>
+    <h2>Çäklendirmeler</h2>
+    <div class="notice">
+      <span class="ico gold lg"><i class="fi fi-rr-info"></i></span>
+      <ul>
+        <li>Bu prototip <b>hakyky tiz kömek gullugyna birikdirilmedik</b> we diňe görkezme maksady bilen döredildi. Hakyky tiz kömek üçin <b>03</b> belgä jaň ediň.</li>
+        <li>Ileri tutma derejesi we brigada teklibi <b>kliniki taýdan tassyklanmadyk kömekçi algoritmlerdir</b>. Gutarnykly karary hemişe dispetçer we lukman kabul edýär.</li>
+        <li>Ähli bölümler, brigadalar, hassahanalar, telefon belgileri we çagyryşlar <b>sintetikdir</b> — hakyky şahsy ýa-da lukmançylyk maglumatlary ulanylmady.</li>
+      </ul>
     </div>
   </section>
-</div>
+</main>
 
-<div class="footer">
+<footer class="footer">
   Myrat Garryýew adyndaky TDLU · «Tiz kömek hyzmatlaryny sanlylaşdyrmak» hakatony · 15.12.2026<br>
-  Açyk çeşmeler: Leaflet (BSD-2), OpenStreetMap kartasy (ODbL) · <a href="https://github.com/shayitjanov/altyn-sagat">GitHub</a>
-</div>
+  Açyk çeşmeler: <a href="https://leafletjs.com">Leaflet</a> (BSD-2) · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> (ODbL) ·
+  <a href="https://www.flaticon.com/uicons">Uicons by Flaticon</a> · <a href="https://rsms.me/inter/">Inter</a> (SIL OFL) ·
+  <a href="https://github.com/shayitjanov/altyn-sagat">GitHub</a>
+</footer>
 </body>
 </html>

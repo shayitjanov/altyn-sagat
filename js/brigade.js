@@ -16,7 +16,7 @@
 
   // ---- Brigadany saýlamak ----
   let selected = sessionStorage.getItem('as-brig') || (S.isDemo() ? AUTO : 'B-01');
-  $('brigSel').innerHTML = `<option value="${AUTO}">Awtomatik (soňky bellenen)</option>` +
+  $('brigSel').innerHTML = `<option value="${AUTO}">Awtomatik</option>` +
     Store.get().brigades.map(b => `<option value="${b.id}">${b.id} · ${Data.BRIGADE_TYPES[b.type].label}</option>`).join('');
   $('brigSel').value = selected;
   $('brigSel').onchange = () => { selected = $('brigSel').value; sessionStorage.setItem('as-brig', selected); render(Store.get()); };
@@ -38,10 +38,15 @@
     const target = b.move ? b.move.to : c.pos;
     L.marker([c.pos.lat, c.pos.lng], { icon: UI.callIcon(c) }).addTo(lay);
     if (c.hospitalId) { const h = Data.HOSPITALS.find(x => x.id === c.hospitalId); L.marker([h.pos.lat, h.pos.lng], { icon: UI.hospitalIcon(h) }).addTo(lay); }
-    line = L.polyline([[p.lat, p.lng], [target.lat, target.lng]], { color: '#d62839', weight: 4, dashArray: '8 6' }).addTo(lay);
+    line = L.polyline([[p.lat, p.lng], [target.lat, target.lng]], { color: '#dc2626', weight: 4, dashArray: '8 6' }).addTo(lay);
     brigMarker = L.marker([p.lat, p.lng], { icon: UI.brigadeIcon(b) }).addTo(lay);
     const key = c.id + c.status;
-    if (lastFit !== key) { map.invalidateSize(); map.fitBounds(L.latLngBounds([[p.lat, p.lng], [target.lat, target.lng]]).pad(0.35)); lastFit = key; }
+    if (lastFit !== key) {
+      map.invalidateSize();
+      if (Dispatch.haversineKm(p, target) < 0.05) map.setView([p.lat, p.lng], 15);
+      else map.fitBounds(L.latLngBounds([[p.lat, p.lng], [target.lat, target.lng]]).pad(0.35));
+      lastFit = key;
+    }
   }
 
   // ---- Görkeziş ----
@@ -53,16 +58,18 @@
     $('job').classList.toggle('hidden', !c);
     $('idle').classList.toggle('hidden', !!c);
     if (!c) {
-      $('idle').innerHTML = (b ? `<div class="brig-status bos">${b.id} · BOŞ<div class="small" style="font-weight:500">Täze çagyryşa garaşylýar</div></div>`
-        : `<div class="brig-status bos">Işjeň çagyryş ýok<div class="small" style="font-weight:500">Dispetçer brigada bellände şu ýerde peýda bolar</div></div>`)
-        + `<div class="sec"><h3>Ähli brigadalar</h3>${state.brigades.map(x => `<div class="row small" style="padding:4px 0"><span class="mk-brig st-${x.status}">🚑 ${x.id}<small>${x.type}</small></span><span class="grow">${Data.BRIGADE_TYPES[x.type].label}</span><b>${UI.BRIGADE_STATUS[x.status]}</b></div>`).join('')}</div>`;
+      $('idle').innerHTML = `<div class="brig-idle"><span class="ico lg">${UI.ic(b ? 'check-circle' : 'ambulance', true)}</span><div>`
+        + (b ? `<b>${b.id} · Boş</b><span class="small">Täze tabşyryga garaşylýar</span>` : `<b>Işjeň tabşyryk ýok</b><span class="small">Dispetçer brigada bellände şu ýerde peýda bolar</span>`)
+        + `</div></div>
+        <div><div class="sec" style="padding:14px 0 6px;border:0"><h3>${UI.ic('ambulance')} Ähli brigadalar</h3></div>
+        <div class="brig-list">${state.brigades.map(x => `<div class="it"><span class="ico sm navy">${UI.ic('ambulance', true)}</span><b>${x.id}</b><span class="grow muted">${Data.BRIGADE_TYPES[x.type].label}</span><span class="st-dot ${x.status}">${UI.BRIGADE_STATUS[x.status]}</span></div>`).join('')}</div></div>`;
       return;
     }
     const t = c.triage, cat = Triage.CATEGORIES[c.answers.category] || Triage.CATEGORIES.beyleki;
     $('jobHead').className = 'hd p' + t.priority;
-    $('jobHead').innerHTML = `<div><b>${t.level.label}</b><div class="small">${c.id} · ${b.id} (${Data.BRIGADE_TYPES[b.type].label})</div></div><div style="font-size:30px">${cat.icon}</div>`;
+    $('jobHead').innerHTML = `<span class="ico lg">${UI.ic(cat.icon, true)}</span><div class="grow"><b>${t.level.label}</b><div class="small" style="opacity:.85">${c.id} · ${b.id} · ${Data.BRIGADE_TYPES[b.type].label}</div></div>`;
     $('jobInfo').innerHTML = `
-      ${c.textOnly ? '<div class="alert txt" style="margin-bottom:6px">🧏 Çagyran adamyň eşidiş/sözleýiş kynçylygy bar — ýazmaça aragatnaşyk.</div>' : ''}
+      ${c.textOnly ? `<div class="alert txt" style="margin-bottom:10px">${UI.ic('ear-deaf')}<span>Çagyran adamyň eşidiş/sözleýiş kynçylygy bar — ýazmaça aragatnaşyk.</span></div>` : ''}
       <div class="kv">
         <div>Ýagdaý</div><div><b>${cat.label}</b></div>
         <div>Ýaşy</div><div>${(Triage.AGE_GROUPS[c.answers.ageGroup] || {}).label || '—'}</div>
@@ -74,16 +81,16 @@
     drawMap(b, c);
 
     let acts = '';
-    if (c.status === 'bellenildi') acts = `<button class="btn red block" data-a="depart">✔ Kabul et we ýola çyk</button>`;
-    if (c.status === 'yolda') acts = `<button class="btn block" data-a="arrive" id="btnArrive">📍 Ýerine ýetdim</button>`;
+    if (c.status === 'bellenildi') acts = `<button class="btn red block" data-a="depart">${UI.ic('siren-on', true)} Kabul et we ýola çyk</button>`;
+    if (c.status === 'yolda') acts = `<button class="btn block" data-a="arrive" id="btnArrive">${UI.ic('marker', true)} Ýerine ýetdim</button>`;
     if (c.status === 'yerinde') {
       const rec = Dispatch.recommendHospital(c, state.hospitals);
-      acts = `<div class="alert info">Teklip edilýän hassahana: <b>${rec.name}</b></div>
+      acts = `<div class="alert info">${UI.ic('hospital')}<span>Teklip edilýän hassahana: <b>${rec.name}</b></span></div>
         <select id="hospSel">${state.hospitals.map(h => `<option value="${h.id}" ${h.id === rec.id ? 'selected' : ''}>${h.name}</option>`).join('')}</select>
-        <button class="btn block" data-a="transport">🏥 Hassahana äkit (öňünden habar berilýär)</button>
-        <button class="btn green block" data-a="complete">✔ Ýerinde kömek berildi — tamamla</button>`;
+        <button class="btn block" data-a="transport">${UI.ic('hospital', true)} Hassahana äkit · öňünden habar ber</button>
+        <button class="btn green block" data-a="complete">${UI.ic('check-circle', true)} Ýerinde kömek berildi — tamamla</button>`;
     }
-    if (c.status === 'hassahana') acts = `<button class="btn green block" data-a="complete">✔ Hassa tabşyryldy — tamamla</button>`;
+    if (c.status === 'hassahana') acts = `<button class="btn green block" data-a="complete">${UI.ic('check-circle', true)} Hassa tabşyryldy — tamamla</button>`;
     $('actions').innerHTML = acts;
     tick();
   }
@@ -110,11 +117,11 @@
     let html = '';
     if (k != null) {
       const left = Math.max(0, b.move.etaMin * (1 - k));
-      html = `<div class="row"><b class="grow">${c.status === 'hassahana' ? 'Hassahana çenli' : 'Ýere çenli'}</b><b>≈ ${Math.ceil(left)} min</b></div><div class="progress"><div style="width:${Math.round(k * 100)}%"></div></div>`;
+      html = `<div class="row" style="margin-bottom:6px"><span class="grow small muted">${UI.ic('route')} ${c.status === 'hassahana' ? 'Hassahana çenli' : 'Ýere çenli'}</span><b class="num">≈ ${Math.ceil(left)} min</b></div><div class="progress"><div style="width:${Math.round(k * 100)}%"></div></div>`;
       const btn = $('btnArrive');
       if (btn) btn.className = k >= 1 ? 'btn gold block' : 'btn block';
     } else if (c.status === 'bellenildi') {
-      html = `<div class="alert warn">Täze tabşyryk! ETA ≈ ${Math.ceil(c.etaMin)} min. Kabul ediň.</div>`;
+      html = `<div class="alert danger">${UI.ic('bell-ring')}<span><b>Täze tabşyryk!</b> ETA ≈ ${Math.ceil(c.etaMin)} min. Kabul ediň.</span></div>`;
     }
     $('etaWrap').innerHTML = html;
   }

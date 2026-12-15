@@ -116,6 +116,7 @@ ETA = göni aralyk × 1.35 (ýol koeffisiýenti) ÷ 45 km/sag × ýol hereketini
 ## 9. Tehniki amala aşyrylyşy
 
 - **Frontend:** HTML, CSS, JavaScript (gurnama gerek däl, islendik brauzerde işleýär).
+- **Dizaýn:** Inter şrifti, Uicons by Flaticon nyşanlary, ýeke-täk dizaýn ulgamy (reňkler, aralyklar, kölegeler); ähli serişdeler taslamanyň içinde — internetsiz hem işleýär.
 - **Karta:** Leaflet 1.9.4 + OpenStreetMap; internet ýok bolsa, karta fony çyzgy görnüşine geçýär, bellikler işlemegini dowam edýär.
 - **Sinhronlaşdyrma (prototip):** BroadcastChannel + localStorage — bir kompýuterdäki ähli ekranlar pursatda täzelenýär.
 - **Hakyky ulgam üçin arhitektura:** API serweri + WebSocket, PostgreSQL, SMS şlýuzy (03), mobil programma (PWA), ýurt içindäki maglumat merkezi.
@@ -137,7 +138,7 @@ altyn-sagat/
 ├── tests/
 │   ├── run.js        Algoritm synaglary (20)
 │   └── e2e.html      Doly ssenariý synagy (20)
-└── vendor/leaflet/   Karta kitaphanasy
+└── vendor/          Leaflet, Uicons (Flaticon), Inter — internetsiz işlemek üçin
 ```
 
 ## 10. Işletmek
@@ -175,6 +176,8 @@ node tests/run.js                              # 20 algoritm synagy
 |---|---|---|
 | [Leaflet](https://leafletjs.com) 1.9.4 | BSD-2-Clause | Karta |
 | [OpenStreetMap](https://www.openstreetmap.org) karta bölekleri | ODbL, © OpenStreetMap goşant berijileri | Karta fony |
+| [Uicons by Flaticon](https://www.flaticon.com/uicons) | Flaticon License (salgylanma bilen mugt) | Interfeýs nyşanlary |
+| [Inter](https://rsms.me/inter/) şrifti | SIL Open Font License 1.1 | Şrift |
 
 Galan ähli kod şu hakaton üçin topar tarapyndan täze ýazyldy (Düzgünnama 6.7). Taslamanyň ösüş taryhy commit-lerde görünýär.
 

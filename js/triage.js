@@ -10,28 +10,28 @@
 })(typeof self !== 'undefined' ? self : this, function () {
 
   const CATEGORIES = {
-    yurek:    { label: 'Ýürek / döş agyrysy',      icon: '❤️', base: 1, resus: true },
-    dem:      { label: 'Dem alyş kynçylygy',       icon: '🫁', base: 1, resus: true },
-    insult:   { label: 'Insult alamatlary',        icon: '🧠', base: 1, resus: true },
-    yol:      { label: 'Ýol-ulag hadysasy',        icon: '🚗', base: 1, resus: false },
-    sikes:    { label: 'Şikes / ýykylma',          icon: '🩹', base: 2, resus: false },
-    zaher:    { label: 'Zäherlenme',               icon: '☠️', base: 2, resus: false },
-    dogrus:   { label: 'Çaga dogurmak',            icon: '🤰', base: 2, resus: false },
-    gyzzyrma: { label: 'Ýokary gyzgyn',            icon: '🌡️', base: 3, resus: false },
-    beyleki:  { label: 'Beýleki',                  icon: '❓', base: 3, resus: false },
+    yurek:    { label: 'Ýürek / döş agyrysy',      icon: 'heart', base: 1, resus: true },
+    dem:      { label: 'Dem alyş kynçylygy',       icon: 'lungs', base: 1, resus: true },
+    insult:   { label: 'Insult alamatlary',        icon: 'brain', base: 1, resus: true },
+    yol:      { label: 'Ýol-ulag hadysasy',        icon: 'car-crash', base: 1, resus: false },
+    sikes:    { label: 'Şikes / ýykylma',          icon: 'band-aid', base: 2, resus: false },
+    zaher:    { label: 'Zäherlenme',               icon: 'flask-poison', base: 2, resus: false },
+    dogrus:   { label: 'Çaga dogurmak',            icon: 'person-pregnant', base: 2, resus: false },
+    gyzzyrma: { label: 'Ýokary gyzgyn',            icon: 'temperature-high', base: 3, resus: false },
+    beyleki:  { label: 'Beýleki',                  icon: 'interrogation', base: 3, resus: false },
   };
 
   const AGE_GROUPS = {
-    bebek: { label: 'Bäbek (1 ýaşa çenli)', icon: '👶' },
-    caga:  { label: 'Çaga (1–14)',          icon: '🧒' },
-    uly:   { label: 'Uly adam (15–64)',     icon: '🧑' },
-    garry: { label: 'Ýaşuly (65+)',         icon: '🧓' },
+    bebek: { label: 'Bäbek (1 ýaşa çenli)', icon: 'baby' },
+    caga:  { label: 'Çaga (1–14)',          icon: 'child-head' },
+    uly:   { label: 'Uly adam (15–64)',     icon: 'user' },
+    garry: { label: 'Ýaşuly (65+)',         icon: 'person-walking-with-cane' },
   };
 
   const LEVELS = {
-    1: { label: 'Gyzyl — ömre howp',      short: 'GYZYL', color: '#d62839', targetMin: 10 },
-    2: { label: 'Sary — gyssagly',        short: 'SARY',  color: '#f4a300', targetMin: 20 },
-    3: { label: 'Ýaşyl — gyssagly däl',   short: 'ÝAŞYL', color: '#2a9d5c', targetMin: 60 },
+    1: { label: 'Gyzyl — ömre howp',      short: 'GYZYL', color: '#dc2626', targetMin: 10 },
+    2: { label: 'Sary — gyssagly',        short: 'SARY',  color: '#d97706', targetMin: 20 },
+    3: { label: 'Ýaşyl — gyssagly däl',   short: 'ÝAŞYL', color: '#16a34a', targetMin: 60 },
   };
 
   function assess(a) {

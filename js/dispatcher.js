@@ -32,7 +32,7 @@
   $('tHeat').onclick = () => {
     const on = map.hasLayer(heatLayer);
     if (!on && !heatLayer.getLayers().length) {
-      Store.get().history.forEach(h => L.circle([h.lat, h.lng], { radius: 260, stroke: false, fillColor: h.priority === 1 ? '#d62839' : '#f4a300', fillOpacity: 0.12 }).addTo(heatLayer));
+      Store.get().history.forEach(h => L.circle([h.lat, h.lng], { radius: 260, stroke: false, fillColor: h.priority === 1 ? '#dc2626' : '#d97706', fillOpacity: 0.12 }).addTo(heatLayer));
     }
     on ? map.removeLayer(heatLayer) : heatLayer.addTo(map);
     $('tHeat').classList.toggle('on', !on);
@@ -64,7 +64,7 @@
     state.brigades.forEach(b => {
       const p = Store.brigadePos(b);
       layers.brigades[b.id] && layers.brigades[b.id].setLatLng([p.lat, p.lng]);
-      if (b.move) L.polyline([[p.lat, p.lng], [b.move.to.lat, b.move.to.lng]], { color: '#d62839', weight: 3, dashArray: '6 6' }).addTo(layers.lines);
+      if (b.move) L.polyline([[p.lat, p.lng], [b.move.to.lat, b.move.to.lng]], { color: '#dc2626', weight: 3, dashArray: '6 6' }).addTo(layers.lines);
     });
     layers.rec.clearLayers();
     const c = selectedCall();
@@ -109,13 +109,15 @@
     const active = state.calls.filter(c => UI.ACTIVE.includes(c.status));
     const free = state.brigades.filter(b => b.status === 'bos').length;
     const h = Store.hourNow();
+    const fresh = active.filter(c => c.status === 'taze').length;
     $('chips').innerHTML = `
-      <span class="chip">Täze: <b>${active.filter(c => c.status === 'taze').length}</b></span>
-      <span class="chip">Işjeň: <b>${active.length}</b></span>
-      <span class="chip">Boş brigada: <b>${free}/${state.brigades.length}</b></span>
-      <span class="chip xs">🚦 ${Dispatch.trafficLabel(h)}</span>
-      <span class="chip xs">👤 ${UI.esc(S.actor())}</span>
-      <span class="chip xs" style="background:rgba(224,161,0,.25)">Sintetik maglumatlar</span>`;
+      <span class="chip ${fresh ? 'alert-on' : ''}">${UI.ic('bell-ring')} Täze <b>${fresh}</b></span>
+      <span class="chip">${UI.ic('phone-call')} Işjeň <b>${active.length}</b></span>
+      <span class="chip">${UI.ic('ambulance')} Boş <b>${free}/${state.brigades.length}</b></span>
+      <span class="chip xs">${UI.ic('traffic-light')} ${Dispatch.trafficLabel(h)}</span>
+      <span class="chip xs">${UI.ic('user')} ${UI.esc(S.actor())}</span>
+      <span class="chip xs">${UI.ic('shield-check')} Sintetik maglumatlar</span>`;
+    $('qCount').textContent = active.length;
   }
 
   // ---- Nobat ----
@@ -124,13 +126,13 @@
     const list = sortCalls(state.calls).filter(c => showDone || UI.ACTIVE.includes(c.status));
     $('queue').innerHTML = list.length ? list.map(c => {
       const cat = Triage.CATEGORIES[c.answers.category] || Triage.CATEGORIES.beyleki;
-      return `<div class="queue-item p${c.triage.priority} ${c.id === selectedId ? 'sel' : ''} ${UI.ACTIVE.includes(c.status) ? '' : 'done'}" data-id="${c.id}">
-        <div class="t1"><span>${cat.icon} ${c.id}</span>${UI.priorityBadge(c.triage)}</div>
-        <div class="t2">${cat.label}</div>
-        <div class="t2"><span>⏱ <span data-ago="${c.createdAt}">${UI.ago(c.createdAt)}</span></span>·<span>${UI.CALL_STATUS[c.status]}</span>
-          ${c.source === 'SMS' ? '<span class="tag sms">SMS</span>' : ''}${c.textOnly ? '<span class="tag txt">🧏 TEKST</span>' : ''}${c.anonymized ? '<span class="tag anon">anonim</span>' : ''}</div>
+      return `<div class="queue-item p${c.triage.priority} ${c.id === selectedId ? 'sel' : ''} ${c.status === 'taze' ? 'new' : ''} ${UI.ACTIVE.includes(c.status) ? '' : 'done'}" data-id="${c.id}">
+        <div class="t1"><span class="row"><span class="ico sm ${UI.PRIO_TONE[c.triage.priority]}">${UI.ic(cat.icon)}</span>${c.id}</span>${UI.priorityBadge(c.triage)}</div>
+        <div class="t2" style="color:var(--ink-2);font-weight:500">${cat.label}</div>
+        <div class="t2"><span>${UI.ic('stopwatch')} <span class="num" data-ago="${c.createdAt}">${UI.ago(c.createdAt)}</span></span>·<span>${UI.CALL_STATUS[c.status]}</span>
+          ${c.source === 'SMS' ? `<span class="tag sms">${UI.ic('message-sms')} SMS</span>` : ''}${c.textOnly ? `<span class="tag txt">${UI.ic('ear-deaf')} TEKST</span>` : ''}${c.anonymized ? `<span class="tag anon">${UI.ic('shield-check')} anonim</span>` : ''}</div>
       </div>`;
-    }).join('') : '<div class="empty">Işjeň çagyryş ýok.<br><br>Raýat programmasyndan SOS iberiň ýa-da «＋ Synag çagyryşy» basyň.</div>';
+    }).join('') : `<div class="empty"><span class="ico navy">${UI.ic('headset')}</span><b style="color:var(--ink)">Işjeň çagyryş ýok</b>Raýat programmasyndan SOS iberiň ýa-da «Synag çagyryşy» basyň.</div>`;
   }
   $('queue').onclick = e => { const it = e.target.closest('.queue-item'); if (it) select(it.dataset.id); };
   $('showDone').onchange = () => renderQueue(Store.get());
@@ -142,61 +144,62 @@
   function renderCall(state) {
     const c = selectedCall();
     if (!c) {
-      $('callMain').innerHTML = '<div class="empty">Çep tarapdaky nobatdan ýa-da kartadan çagyryş saýlaň.</div>';
+      $('callMain').innerHTML = `<div class="empty"><span class="ico navy">${UI.ic('cursor-finger')}</span><b style="color:var(--ink)">Çagyryş saýlaň</b>Nobatdan ýa-da kartadan çagyryşy saýlaň.</div>`;
       $('callChatSec').classList.add('hidden'); $('callFoot').innerHTML = '';
       return;
     }
     const t = c.triage, cat = Triage.CATEGORIES[c.answers.category] || Triage.CATEGORIES.beyleki;
     const active = UI.ACTIVE.includes(c.status);
     let html = `<div class="sec">
-      <div class="prio-box p${t.priority}"><div class="grow"><b>${t.level.label}</b><div class="small">${c.id} · ${UI.CALL_STATUS[c.status]}${t.overridden ? ' · dispetçer üýtgetdi' : ''}</div></div><div style="font-size:30px">${cat.icon}</div></div>
-      <div class="small" style="margin-top:8px"><b>Näme üçin bu dereje?</b> <span class="muted">(ulgamyň teklibi — karary siz berýärsiňiz)</span></div>
+      <div class="prio-box p${t.priority}"><span class="ico lg">${UI.ic(cat.icon, true)}</span><div class="grow"><b>${t.level.label}</b><div class="small">${c.id} · ${UI.CALL_STATUS[c.status]}${t.overridden ? ' · dispetçer üýtgetdi' : ''}</div></div></div>
+      <div class="small" style="margin-top:12px"><b>Näme üçin bu dereje?</b> <span class="muted">Ulgamyň teklibi — karary siz berýärsiňiz</span></div>
       <ul class="why">${t.reasons.map(r => `<li>${UI.esc(r)}</li>`).join('')}</ul>
-      ${active ? `<div class="row small" style="margin-top:8px">Derejäni üýtget:
-        ${[1, 2, 3].map(p => `<button class="btn sm ${p === t.priority ? 'gold' : 'ghost'}" data-prio="${p}">${Triage.LEVELS[p].short}</button>`).join('')}</div>` : ''}
+      ${active ? `<div class="row small" style="margin-top:12px;justify-content:space-between"><span class="muted">Derejäni üýtget</span><span class="seg">
+        ${[1, 2, 3].map(p => `<button class="${p === t.priority ? 'on' : ''} p${p}" data-prio="${p}">${Triage.LEVELS[p].short}</button>`).join('')}</span></div>` : ''}
     </div>`;
-    if (c.textOnly && active) html += `<div class="sec" style="padding-bottom:0"><div class="alert txt">🧏 Raýatyň eşidiş/sözleýiş kynçylygy bar — JAŇ ETMÄŇ, aşakda ýazyşyň.</div></div>`;
-    if (c.posSource === 'SMS' && active) html += `<div class="sec" style="padding-bottom:0"><div class="alert info">✉ Çagyryş internetsiz SMS arkaly geldi.</div></div>`;
+    if (c.textOnly && active) html += `<div class="sec" style="padding-bottom:0"><div class="alert txt">${UI.ic('ear-deaf')}<span>Raýatyň eşidiş/sözleýiş kynçylygy bar — <b>JAŇ ETMÄŇ</b>, aşakda ýazyşyň.</span></div></div>`;
+    if (c.posSource === 'SMS' && active) html += `<div class="sec" style="padding-bottom:0"><div class="alert info">${UI.ic('message-sms')}<span>Çagyryş internetsiz SMS arkaly geldi.</span></div></div>`;
 
     const masked = c.phone ? c.phone.replace(/(\+993 \d\d) \d\d \d\d/, '$1 •• ••') : '— (aýryldy)';
-    html += `<div class="sec"><h3>Maglumatlar</h3><div class="kv">
-      <div>Kategoriýa</div><div>${cat.icon} ${cat.label}</div>
+    html += `<div class="sec"><h3>${UI.ic('document')} Maglumatlar</h3><div class="kv">
+      <div>Kategoriýa</div><div>${cat.label}</div>
       <div>Huşy</div><div>${yn(c.answers.conscious)}</div>
       <div>Dem alşy</div><div>${yn(c.answers.breathing)}</div>
       <div>Gan akma</div><div>${c.answers.heavyBleeding ? '<b style="color:var(--red)">Güýçli</b>' : 'Ýok'}</div>
       <div>Ýaşy</div><div>${(Triage.AGE_GROUPS[c.answers.ageGroup] || {}).label || '—'}</div>
       ${c.note ? `<div>Bellik</div><div>${UI.esc(c.note)}</div>` : ''}
-      <div>Ýerleşiş</div><div>${c.pos.lat.toFixed(5)}, ${c.pos.lng.toFixed(5)} <span class="tag">${c.posSource}</span></div>
-      <div>Telefon</div><div>${phoneShown[c.id] && c.phone ? UI.esc(c.phone) : masked} ${c.phone && !phoneShown[c.id] ? '<button class="btn sm ghost" id="revealPhone">Görkez</button>' : ''}</div>
-      <div>Wagty</div><div>${UI.fmtTime(c.createdAt)} (<span data-ago="${c.createdAt}">${UI.ago(c.createdAt)}</span> öň)</div>
+      <div>Ýerleşiş</div><div class="num">${c.pos.lat.toFixed(5)}, ${c.pos.lng.toFixed(5)} <span class="tag">${c.posSource}</span></div>
+      <div>Telefon</div><div class="row num">${phoneShown[c.id] && c.phone ? UI.esc(c.phone) : masked} ${c.phone && !phoneShown[c.id] ? `<button class="btn sm ghost" id="revealPhone">${UI.ic('eye')} Görkez</button>` : ''}</div>
+      <div>Wagty</div><div class="num">${UI.fmtTime(c.createdAt)} · <span data-ago="${c.createdAt}">${UI.ago(c.createdAt)}</span> öň</div>
     </div></div>`;
 
     if (c.status === 'taze') {
       const recs = recommendationsFor(c);
-      html += `<div class="sec"><h3>🚑 Teklip edilýän brigadalar</h3>`;
+      html += `<div class="sec"><h3>${UI.ic('ambulance')} Teklip edilýän brigadalar</h3>`;
       html += recs.length ? recs.map((r, i) => `<div class="rec ${i === 0 ? 'best' : ''}">
-          <div class="grow"><div class="nm">${i === 0 ? '★ ' : ''}${r.brigade.id} · ${Data.BRIGADE_TYPES[r.brigade.type].label}</div>
+          <span class="ico ${i === 0 ? 'gold' : 'navy'}">${UI.ic('ambulance', true)}</span>
+          <div class="grow"><div class="nm">${r.brigade.id} · ${Data.BRIGADE_TYPES[r.brigade.type].label}${i === 0 ? ` <span class="star">${UI.ic('star', true)}</span>` : ''}</div>
           <ul>${r.why.map(w => `<li>${w}</li>`).join('')}</ul></div>
-          <div style="text-align:center"><div style="font-size:20px;font-weight:800;color:var(--navy)">${Math.ceil(r.eta)}<span class="small"> min</span></div>
-          <button class="btn sm ${i === 0 ? 'gold' : ''}" data-assign="${r.brigade.id}" data-rank="${i}">Belle</button></div></div>`).join('')
-        : '<div class="alert warn">Häzir boş brigada ýok. Çagyryş derejesi boýunça nobatda saklanýar.</div>';
-      html += `<div class="small muted">ETA: aralyk × ýol koeffisiýenti, ${Dispatch.trafficLabel(Store.hourNow()).toLowerCase()} hasaba alnan.</div></div>`;
+          <div class="eta"><b>${Math.ceil(r.eta)}</b> <span>min</span><br>
+          <button class="btn sm ${i === 0 ? 'gold' : 'ghost'}" style="margin-top:4px" data-assign="${r.brigade.id}" data-rank="${i}">Belle</button></div></div>`).join('')
+        : `<div class="alert warn">${UI.ic('triangle-warning')}<span>Häzir boş brigada ýok. Çagyryş derejesi boýunça nobatda saklanýar.</span></div>`;
+      html += `<div class="small muted">${UI.ic('info')} ETA: aralyk × ýol koeffisiýenti; ${Dispatch.trafficLabel(Store.hourNow()).toLowerCase()} hasaba alnan.</div></div>`;
     } else if (c.brigadeId && active) {
       const b = Store.brigade(c.brigadeId);
       const k = Store.moveProgress(b);
-      html += `<div class="sec"><h3>Brigada</h3><div class="kv">
+      html += `<div class="sec"><h3>${UI.ic('ambulance')} Brigada</h3><div class="kv">
         <div>Brigada</div><div><b>${b.id}</b> · ${Data.BRIGADE_TYPES[b.type].label}</div>
-        <div>Ýagdaýy</div><div>${UI.BRIGADE_STATUS[b.status]}</div>
+        <div>Ýagdaýy</div><div><span class="st-dot ${b.status}">${UI.BRIGADE_STATUS[b.status]}</span></div>
         <div>ETA</div><div id="etaLeft">${etaText(c, b)}</div></div>
-        ${k != null ? `<div class="progress" style="margin-top:8px"><div id="etaBar" style="width:${Math.round(k * 100)}%"></div></div>` : ''}</div>`;
+        ${k != null ? `<div class="progress" style="margin-top:10px"><div id="etaBar" style="width:${Math.round(k * 100)}%"></div></div>` : ''}</div>`;
     }
     $('callMain').innerHTML = html;
 
     $('callChatSec').classList.toggle('hidden', !active);
     renderChat(c);
 
-    $('callFoot').innerHTML = `<div class="sec"><h3>Wakalaryň yzygiderligi</h3><div class="timeline">${c.timeline.map(e => `<div><span>${UI.fmtTime(e.t)}</span>${UI.esc(e.text)}</div>`).join('')}</div></div>`
-      + (active ? `<div class="sec"><button class="btn ghost block" id="btnCancelCall">${cancelArmed ? 'Tassykla: çagyryşy ýatyr' : 'Çagyryşy ýatyr (ýalňyş / gaýtalanan)'}</button></div>` : '');
+    $('callFoot').innerHTML = `<div class="sec"><h3>${UI.ic('time-past')} Wakalaryň yzygiderligi</h3><div class="timeline">${c.timeline.map(e => `<div><span>${UI.fmtTime(e.t)}</span>${UI.esc(e.text)}</div>`).join('')}</div></div>`
+      + (active ? `<div class="sec"><button class="btn ${cancelArmed ? 'red' : 'ghost'} block" id="btnCancelCall">${cancelArmed ? 'Tassykla: çagyryşy ýatyr' : 'Çagyryşy ýatyr (ýalňyş / gaýtalanan)'}</button></div>` : '');
   }
 
   function etaText(c, b) {
@@ -213,7 +216,7 @@
     if (a) { Store.Actions.assign(c.id, a.dataset.assign, +a.dataset.rank); return; }
     const p = e.target.closest('[data-prio]');
     if (p && +p.dataset.prio !== c.triage.priority) { Store.Actions.overridePriority(c.id, +p.dataset.prio); return; }
-    if (e.target.id === 'revealPhone') { phoneShown[c.id] = true; Store.Actions.revealPhone(c.id); }
+    if (e.target.closest('#revealPhone')) { phoneShown[c.id] = true; Store.Actions.revealPhone(c.id); }
   };
   $('callFoot').onclick = e => {
     if (e.target.id !== 'btnCancelCall') return;
@@ -231,7 +234,7 @@
   function renderChat(c) {
     $('dChatLog').innerHTML = c.messages.length
       ? c.messages.map(m => `<div class="msg ${m.from === 'dispetcer' ? 'me' : 'them'}"><small>${m.from === 'dispetcer' ? 'Dispetçer' : 'Raýat'} · ${UI.fmtTime(m.t)}</small>${UI.esc(m.text)}</div>`).join('')
-      : '<div class="muted small" style="text-align:center">Habar ýok</div>';
+      : '<div class="muted small" style="text-align:center;padding:8px">Häzirlikçe habar ýok</div>';
     $('dChatLog').scrollTop = 1e6;
   }
 
@@ -243,7 +246,7 @@
     const H = state.history;
     const byHour = Array.from({ length: 24 }, (_, h) => H.filter(x => x.hour === h).length);
     const maxH = Math.max(...byHour);
-    const byCat = Object.entries(Triage.CATEGORIES).map(([k, c]) => [c.icon + ' ' + c.label, H.filter(x => x.category === k).length]).sort((a, b) => b[1] - a[1]);
+    const byCat = Object.entries(Triage.CATEGORIES).map(([k, c]) => [UI.ic(c.icon) + ' ' + c.label, H.filter(x => x.category === k).length]).sort((a, b) => b[1] - a[1]);
     const maxC = byCat[0][1];
     const byPrio = [1, 2, 3].map(p => {
       const xs = H.filter(x => x.priority === p);
@@ -251,23 +254,23 @@
       return { p, n: xs.length, avg: avg(xs.map(x => x.responseMin)), pct: xs.length ? Math.round(within / xs.length * 100) : 0 };
     });
     $('t-stats').innerHTML = `
-      <div class="sec"><h3>Şu gün (janly)</h3><div class="kpis">
+      <div class="sec"><h3>${UI.ic('pulse')} Şu gün · janly</h3><div class="kpis">
         <div class="kpi"><b>${today.length}</b><span>Jemi çagyryş</span></div>
         <div class="kpi"><b>${today.filter(c => UI.ACTIVE.includes(c.status)).length}</b><span>Işjeň</span></div>
         <div class="kpi"><b>${done.length ? avg(done.map(c => c.responseMin)).toFixed(1) : '—'}</b><span>Ortaça jogap wagty (min)</span></div>
         <div class="kpi"><b>${today.filter(c => c.source === 'SMS').length}</b><span>SMS arkaly (internetsiz)</span></div>
       </div></div>
-      <div class="sec"><h3>Soňky 7 gün · sagatlar boýunça <span class="tag">sintetik</span></h3>
-        <div class="bars">${byHour.map((n, h) => `<div class="${n === maxH ? 'peak' : ''}" style="height:${Math.max(2, n / maxH * 100)}%" title="${h}:00 — ${n} çagyryş"></div>`).join('')}</div>
-        <div class="bars-x"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>
-        <p class="small muted">Iň köp çagyryş: ${byHour.indexOf(maxH)}:00 — brigadalaryň nobatçylyk tertibini meýilleşdirmek üçin.</p></div>
-      <div class="sec"><h3>Ileri tutma derejesi we maksat wagty</h3>
+      <div class="sec"><h3>${UI.ic('chart-histogram')} Sagatlar boýunça · soňky 7 gün <span class="tag">sintetik</span></h3>
+        <div class="bars" role="img" aria-label="Sagatlar boýunça çagyryş sany">${byHour.map((n, h) => `<div class="${n === maxH ? 'peak' : ''}" style="height:${Math.max(2, n / maxH * 100)}%" data-tip="${String(h).padStart(2, '0')}:00 · ${n} çagyryş"></div>`).join('')}</div>
+        <div class="bars-x"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>
+        <p class="small muted" style="margin:8px 0 0">Iň köp: <b style="color:var(--ink)">${String(byHour.indexOf(maxH)).padStart(2, '0')}:00</b> (${maxH} çagyryş) — nobatçylyk tertibini meýilleşdirmek üçin.</p></div>
+      <div class="sec"><h3>${UI.ic('bullseye-arrow')} Maksat wagtyna laýyklyk</h3>
         ${byPrio.map(x => `<div class="hbar"><span>${UI.priorityBadge({ priority: x.p, level: Triage.LEVELS[x.p] })} ≤${Triage.LEVELS[x.p].targetMin} min</span><div class="tr"><div style="width:${x.pct}%;background:${Triage.LEVELS[x.p].color}"></div></div><b>${x.pct}%</b></div>
           <div class="small muted" style="margin:-2px 0 6px">${x.n} çagyryş · ortaça ${x.avg.toFixed(1)} min</div>`).join('')}
         <p class="small muted">Maksat wagtlary şertli görkezijiler bolup, Saglygy goraýyş ministrliginiň kadalaryna laýyklykda sazlanmaly.</p></div>
-      <div class="sec"><h3>Kategoriýalar boýunça</h3>
+      <div class="sec"><h3>${UI.ic('list-check')} Kategoriýalar boýunça</h3>
         ${byCat.map(([l, n]) => `<div class="hbar"><span>${l}</span><div class="tr"><div style="width:${n / maxC * 100}%"></div></div><b>${n}</b></div>`).join('')}</div>
-      <div class="sec"><button class="btn block" id="btnCsv">⬇ Hasabaty ýükle (CSV, anonim)</button></div>`;
+      <div class="sec"><button class="btn block" id="btnCsv">${UI.ic('file-csv')} Hasabaty ýükle (CSV, anonim)</button></div>`;
     $('btnCsv').onclick = exportCsv;
   }
 
@@ -282,17 +285,17 @@
 
   // ---- Audit žurnaly ----
   function renderAudit(state) {
-    $('t-audit').innerHTML = `<div class="sec small muted">Her bir hereket — kim, haçan we näme edendigi — üýtgedip bolmaýan žurnala ýazylýar. Şahsy maglumata (telefon) elýeterlilik hem bellenýär.</div>
-      <table class="audit">${state.audit.map(a => `<tr><td>${UI.fmtTime(a.t)}</td><td><b>${UI.esc(a.actor)}</b><br>${UI.esc(a.action)}<br><span class="muted">${UI.esc(a.ref || '')}</span></td></tr>`).join('') || '<tr><td colspan="2" class="empty">Žurnal boş</td></tr>'}</table>`;
+    $('t-audit').innerHTML = `<div class="sec"><div class="alert info">${UI.ic('shield-check')}<span>Her bir hereket — kim, haçan we näme edendigi — žurnala ýazylýar. Şahsy maglumata (telefon) elýeterlilik hem bellenýär.</span></div></div>
+      <table class="audit">${state.audit.map(a => `<tr><td>${UI.fmtTime(a.t)}</td><td><div class="act">${UI.esc(a.action)}</div><div class="ref">${UI.ic('user')} ${UI.esc(a.actor)}${a.ref ? ' · ' + UI.esc(a.ref) : ''}</div></td></tr>`).join('') || `<tr><td colspan="2"><div class="empty"><span class="ico navy">${UI.ic('shield-check')}</span>Žurnal boş</div></td></tr>`}</table>`;
   }
 
   // ---- SMS kabul etmek ----
   $('smsExample').onclick = () => { const p = Data.randomCityPoint(); $('smsIn').value = Sms.encode({ pos: p, answers: { category: 'insult', conscious: true, breathing: true, heavyBleeding: false, ageGroup: 'garry' }, textOnly: false }); };
   $('smsAccept').onclick = () => {
     const d = Sms.decode($('smsIn').value);
-    if (!d) { $('smsMsg').innerHTML = '<div class="alert warn">SMS formaty nädogry.</div>'; return; }
+    if (!d) { $('smsMsg').innerHTML = `<div class="alert warn">${UI.ic('triangle-warning')}<span>SMS formaty nädogry.</span></div>`; return; }
     const id = Store.Actions.createCall({ ...d, posSource: 'SMS', source: 'SMS' });
-    $('smsIn').value = ''; $('smsMsg').innerHTML = `<div class="alert info">✔ ${id} çagyryşy döredildi.</div>`;
+    $('smsIn').value = ''; $('smsMsg').innerHTML = `<div class="alert ok">${UI.ic('check-circle')}<span>${id} çagyryşy döredildi.</span></div>`;
     select(id);
   };
 
@@ -311,8 +314,9 @@
   };
   let resetArmed = false;
   $('btnReset').onclick = () => {
-    if (!resetArmed) { resetArmed = true; $('btnReset').textContent = 'Tassykla?'; setTimeout(() => { resetArmed = false; $('btnReset').textContent = '⟲ Täzeden'; }, 3000); return; }
-    resetArmed = false; $('btnReset').textContent = '⟲ Täzeden'; selectedId = null; Store.Actions.reset();
+    const RESET = UI.ic('rotate-right') + ' Täzeden';
+    if (!resetArmed) { resetArmed = true; $('btnReset').innerHTML = UI.ic('exclamation') + ' Tassykla?'; setTimeout(() => { resetArmed = false; $('btnReset').innerHTML = RESET; }, 3000); return; }
+    resetArmed = false; $('btnReset').innerHTML = RESET; selectedId = null; Store.Actions.reset();
   };
 
   // ---- Bölümler ----
@@ -323,7 +327,7 @@
     ['call', 'stats', 'audit', 'sms'].forEach(x => $('t-' + x).classList.toggle('hidden', x !== t));
     renderAll(Store.get());
   }
-  $('tabs').onclick = e => { if (e.target.dataset.t) switchTab(e.target.dataset.t); };
+  $('tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) switchTab(b.dataset.t); };
 
   // ---- Esasy görkeziş ----
   function renderAll(state) {
@@ -343,7 +347,10 @@
   }
 
   Store.subscribe(renderAll);
+  const tickClock = () => { $('clock').textContent = UI.fmtTime(Date.now()); };
+  tickClock();
   setInterval(() => {
+    tickClock();
     moveTick();
     document.querySelectorAll('[data-ago]').forEach(el => { el.textContent = UI.ago(+el.dataset.ago); });
     const c = selectedCall();

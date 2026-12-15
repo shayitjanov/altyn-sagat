@@ -3,65 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Altyn Sagat — Dispetçer paneli</title>
+<title>Altyn Sagat — Dispetçer merkezi</title>
+<link rel="icon" href="img/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="css/style.css?v=3">
+<link rel="stylesheet" href="vendor/inter/inter.css">
+<link rel="stylesheet" href="vendor/uicons/regular-rounded.css">
+<link rel="stylesheet" href="vendor/uicons/solid-rounded.css">
+<link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 <div class="login hidden" id="login">
   <div class="login-card">
-    <div class="logo" style="color:var(--navy)"><div class="dot">◷</div>Altyn Sagat</div>
-    <h3>Dispetçer girişi</h3>
+    <div class="brand"><img src="img/logo.svg" alt="">Altyn Sagat</div>
+    <h3>Dispetçer merkezine giriş</h3>
     <input type="text" id="lgName" placeholder="Dispetçeriň ady" value="Dispetçer #1">
     <input type="password" id="lgPin" placeholder="PIN kod" inputmode="numeric">
-    <button class="btn gold block" id="lgBtn">Gir</button>
-    <div class="small muted" id="lgMsg">Prototip: PIN <b>0303</b>. Hakyky ulgamda — iki basgançakly tassyklama we serwerde barlag.</div>
+    <button class="btn gold block" id="lgBtn"><i class="fi fi-rr-sign-in-alt"></i> Gir</button>
+    <div class="note" id="lgMsg"><i class="fi fi-rr-lock"></i><span>Prototip: PIN <b>0303</b>. Hakyky ulgamda — iki basgançakly tassyklama we serwerde barlag.</span></div>
   </div>
 </div>
 
 <div class="topbar">
-  <div class="logo"><div class="dot">◷</div>Altyn Sagat <span class="sub">· Dispetçer paneli</span></div>
+  <div class="brand"><img src="img/logo.svg" alt="">Altyn Sagat<span class="divider"></span><span class="sub">Dispetçer merkezi</span></div>
   <div class="chips grow" id="chips"></div>
-  <button class="btn gold sm" id="btnSim">＋ Synag çagyryşy</button>
-  <button class="btn ghost sm" style="color:#fff;border-color:rgba(255,255,255,.3)" id="btnReset">⟲ Täzeden</button>
+  <span class="clock" id="clock"></span>
+  <button class="btn gold sm" id="btnSim"><i class="fi fi-rr-plus"></i> Synag çagyryşy</button>
+  <button class="btn glass sm" id="btnReset"><i class="fi fi-rr-rotate-right"></i> Täzeden</button>
 </div>
 
 <div class="disp">
   <div class="panel" style="border-right:1px solid var(--line)">
-    <div class="panel-h">Çagyryşlar <label class="small muted" style="font-weight:500"><input type="checkbox" id="showDone"> tamamlananlar</label></div>
-    <div class="scroll" id="queue"></div>
+    <div class="panel-h"><span>Çagyryşlar<span class="count" id="qCount">0</span></span><label class="check"><input type="checkbox" id="showDone"> Tamamlananlar</label></div>
+    <div class="scroll"><div class="queue" id="queue"></div></div>
   </div>
 
   <div class="map-wrap">
     <div id="map"></div>
     <div class="map-tools">
-      <button id="tHeat">🔥 Ýylylyk kartasy</button>
-      <button id="tHosp" class="on">🏥 Hassahanalar</button>
+      <button id="tHeat"><i class="fi fi-rr-flame"></i> Ýylylyk kartasy</button>
+      <button id="tHosp" class="on"><i class="fi fi-rr-hospital"></i> Hassahanalar</button>
     </div>
     <div class="legend">
-      <div><i style="background:var(--red)"></i>Gyzyl — ömre howp</div>
-      <div><i style="background:var(--amber)"></i>Sary — gyssagly</div>
-      <div><i style="background:var(--green)"></i>Ýaşyl — gyssagly däl</div>
-      <div class="muted">🚑 R — reanimasiýa · U — umumy · P — pediatrik</div>
+      <div><i class="sw" style="background:var(--red)"></i>Gyzyl — ömre howp</div>
+      <div><i class="sw" style="background:var(--amber)"></i>Sary — gyssagly</div>
+      <div><i class="sw" style="background:var(--green)"></i>Ýaşyl — gyssagly däl</div>
+      <div class="muted" style="margin-top:3px"><i class="fi fi-sr-ambulance"></i> R — reanimasiýa · U — umumy · P — pediatrik</div>
     </div>
   </div>
 
   <div class="panel" style="border-left:1px solid var(--line)">
     <div class="tabs" id="tabs">
-      <button data-t="call" class="on">Çagyryş</button>
-      <button data-t="stats">Statistika</button>
-      <button data-t="audit">Žurnal</button>
-      <button data-t="sms">SMS</button>
+      <button data-t="call" class="on"><i class="fi fi-rr-phone-call"></i><span>Çagyryş</span></button>
+      <button data-t="stats"><i class="fi fi-rr-chart-histogram"></i><span>Statistika</span></button>
+      <button data-t="audit"><i class="fi fi-rr-shield-check"></i><span>Žurnal</span></button>
+      <button data-t="sms"><i class="fi fi-rr-message-sms"></i><span>SMS</span></button>
     </div>
 
     <div class="scroll" id="t-call">
       <div id="callMain"></div>
       <div class="sec hidden" id="callChatSec">
-        <h3>💬 Raýat bilen ýazyşmak</h3>
+        <h3><i class="fi fi-rr-comment-alt"></i> Raýat bilen ýazyşmak</h3>
         <div class="chat">
           <div class="chat-log" id="dChatLog"></div>
           <div class="quick" id="dQuick"></div>
-          <div class="chat-in"><input type="text" id="dChatIn" maxlength="300" placeholder="Habar…"><button class="btn" id="dChatSend">➤</button></div>
+          <div class="chat-in"><input type="text" id="dChatIn" maxlength="300" placeholder="Habar ýazyň…"><button class="btn" id="dChatSend" aria-label="Iber"><i class="fi fi-sr-paper-plane-top"></i></button></div>
         </div>
       </div>
       <div id="callFoot"></div>
@@ -71,14 +76,14 @@
     <div class="scroll hidden" id="t-audit"></div>
     <div class="scroll hidden" id="t-sms">
       <div class="sec">
-        <h3>Internetsiz çagyryşy kabul etmek</h3>
-        <p class="small muted">Internet ýok ýagdaýynda raýat programmasy çagyryşy gysga SMS edip iberýär. SMS-i şu ýere goýuň — ulgam ony adaty çagyryşa öwürer.</p>
-        <textarea id="smsIn" rows="3" placeholder="03AS;37.95123;58.38012;yurek;K1;D1;G0;Y4;T0"></textarea>
-        <div class="row" style="margin-top:8px"><button class="btn" id="smsAccept">Kabul et</button><button class="btn ghost" id="smsExample">Mysal goý</button></div>
-        <div id="smsMsg" style="margin-top:8px"></div>
+        <h3><i class="fi fi-rr-wifi-slash"></i> Internetsiz çagyryşy kabul etmek</h3>
+        <p class="small muted" style="margin:0 0 10px">Internet ýok ýagdaýynda raýat programmasy çagyryşy gysga SMS edip iberýär. SMS-i şu ýere goýuň — ulgam ony adaty çagyryşa öwürer.</p>
+        <textarea id="smsIn" rows="3" class="mono" placeholder="03AS;37.95123;58.38012;yurek;K1;D1;G0;Y4;T0"></textarea>
+        <div class="row" style="margin-top:10px"><button class="btn" id="smsAccept"><i class="fi fi-rr-check"></i> Kabul et</button><button class="btn ghost" id="smsExample"><i class="fi fi-rr-document"></i> Mysal goý</button></div>
+        <div id="smsMsg" style="margin-top:10px"></div>
       </div>
       <div class="sec small muted">
-        <b>SMS formaty:</b> 03AS; giňlik; uzynlyk; kategoriýa; K huşy; D dem alşy; G gan akma; Y ýaş topary (1–4); T diňe tekst.<br>
+        <b style="color:var(--ink)">SMS formaty:</b> 03AS; giňlik; uzynlyk; kategoriýa; K huşy; D dem alşy; G gan akma; Y ýaş topary (1–4); T diňe tekst.<br>
         SMS-iň uzynlygy 60 belgiden az — iň ýönekeý telefonda hem iberilýär.
       </div>
     </div>
@@ -86,12 +91,12 @@
 </div>
 
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="js/data.js?v=3"></script>
-<script src="js/triage.js?v=3"></script>
-<script src="js/dispatch.js?v=3"></script>
-<script src="js/sms.js?v=3"></script>
-<script src="js/store.js?v=3"></script>
-<script src="js/ui.js?v=3"></script>
-<script src="js/dispatcher.js?v=3"></script>
+<script src="js/data.js?v=6"></script>
+<script src="js/triage.js?v=6"></script>
+<script src="js/dispatch.js?v=6"></script>
+<script src="js/sms.js?v=6"></script>
+<script src="js/store.js?v=6"></script>
+<script src="js/ui.js?v=6"></script>
+<script src="js/dispatcher.js?v=6"></script>
 </body>
 </html>

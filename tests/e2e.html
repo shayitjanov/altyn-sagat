@@ -9,7 +9,8 @@
 <iframe id="brg" src="../brigade.html?demo=1"></iframe>
 <script>
 const out = [], errors = [];
-const log = (ok, msg) => out.push((ok ? 'PASS ' : 'FAIL ') + msg);
+const STOP = +new URLSearchParams(location.search).get('stop') || 0;
+const log = (ok, msg) => { out.push((ok ? 'PASS ' : 'FAIL ') + msg); if (STOP && out.length >= STOP) throw new Error('STOP'); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const W = id => document.getElementById(id).contentWindow;
 const D = id => W(id).document;
@@ -95,6 +96,7 @@ window.addEventListener('load', async () => {
     click('wide', '[data-t=call]'); await sleep(300);
     log(!W('wide').__xss && !W('cit').__xss, 'XSS goragy: HTML habarlar zyýansyzlandyrylýar');
   } catch (e) {
+    if (e.message === 'STOP') { document.getElementById('report').remove(); return; }
     errors.push('TEST: ' + e.message);
   }
   out.push('JS ERRORS: ' + (errors.length ? '\n  ' + errors.join('\n  ') : 'none'));
