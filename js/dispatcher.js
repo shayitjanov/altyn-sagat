@@ -143,7 +143,7 @@
     $('chips').innerHTML = `
       <span class="chip ${fresh ? 'alert-on' : ''}">${UI.ic('bell-ring')} Täze <b>${fresh}</b></span>
       <span class="chip">${UI.ic('phone-call')} Işjeň <b>${active.length}</b></span>
-      <span class="chip">${UI.ic('ambulance')} Boş <b>${free}/${state.brigades.length}</b></span>
+      <span class="chip">${UI.ic('truck-medical')} Boş <b>${free}/${state.brigades.length}</b></span>
       <span class="chip xs">${UI.ic('traffic-light')} ${Dispatch.trafficLabel(h)}</span>
       <span class="chip xs">${UI.ic('user')} ${UI.esc(S.actor())}</span>
       <span class="chip xs">${UI.ic('shield-check')} Sintetik maglumatlar</span>`;
@@ -205,9 +205,9 @@
 
     if (c.status === 'taze') {
       const recs = recommendationsFor(c);
-      html += `<div class="sec"><h3>${UI.ic('ambulance')} Teklip edilýän brigadalar</h3>`;
+      html += `<div class="sec"><h3>${UI.ic('truck-medical')} Teklip edilýän brigadalar</h3>`;
       html += recs.length ? recs.map((r, i) => `<div class="rec ${i === 0 ? 'best' : ''}">
-          <span class="ico ${i === 0 ? 'gold' : 'navy'}">${UI.ic('ambulance', true)}</span>
+          <span class="ico ${i === 0 ? 'gold' : 'navy'}">${UI.ic('truck-medical', true)}</span>
           <div class="grow"><div class="nm">${r.brigade.id} · ${Data.BRIGADE_TYPES[r.brigade.type].label}${i === 0 ? ` <span class="star">${UI.ic('star', true)}</span>` : ''}</div>
           <ul>${r.why.map(w => `<li>${w}</li>`).join('')}</ul></div>
           <div class="eta"><b>${Math.ceil(r.eta)}</b> <span>min</span><br>
@@ -218,7 +218,7 @@
     } else if (c.brigadeId && active) {
       const b = Store.brigade(c.brigadeId);
       const k = Store.moveProgress(b);
-      html += `<div class="sec"><h3>${UI.ic('ambulance')} Brigada</h3><div class="kv">
+      html += `<div class="sec"><h3>${UI.ic('truck-medical')} Brigada</h3><div class="kv">
         <div>Brigada</div><div><b>${b.id}</b> · ${Data.BRIGADE_TYPES[b.type].label}</div>
         <div>Ýagdaýy</div><div><span class="st-dot ${b.status}">${UI.BRIGADE_STATUS[b.status]}</span></div>
         <div>ETA</div><div id="etaLeft">${etaText(c, b)}</div>

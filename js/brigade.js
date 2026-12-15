@@ -60,11 +60,11 @@
     $('job').classList.toggle('hidden', !c);
     $('idle').classList.toggle('hidden', !!c);
     if (!c) {
-      $('idle').innerHTML = `<div class="brig-idle"><span class="ico lg">${UI.ic(b ? 'check-circle' : 'ambulance', true)}</span><div>`
+      $('idle').innerHTML = `<div class="brig-idle"><span class="ico lg">${UI.ic(b ? 'check-circle' : 'truck-medical', true)}</span><div>`
         + (b ? `<b>${b.id} · Boş</b><span class="small">Täze tabşyryga garaşylýar</span>` : `<b>Işjeň tabşyryk ýok</b><span class="small">Dispetçer brigada bellände şu ýerde peýda bolar</span>`)
         + `</div></div>
-        <div><div class="sec" style="padding:14px 0 6px;border:0"><h3>${UI.ic('ambulance')} Ähli brigadalar</h3></div>
-        <div class="brig-list">${state.brigades.map(x => `<div class="it"><span class="ico sm navy">${UI.ic('ambulance', true)}</span><b>${x.id}</b><span class="grow muted">${Data.BRIGADE_TYPES[x.type].label}</span><span class="st-dot ${x.status}">${UI.BRIGADE_STATUS[x.status]}</span></div>`).join('')}</div></div>`;
+        <div><div class="sec" style="padding:14px 0 6px;border:0"><h3>${UI.ic('truck-medical')} Ähli brigadalar</h3></div>
+        <div class="brig-list">${state.brigades.map(x => `<div class="it"><span class="ico sm navy">${UI.ic('truck-medical', true)}</span><b>${x.id}</b><span class="grow muted">${Data.BRIGADE_TYPES[x.type].label}</span><span class="st-dot ${x.status}">${UI.BRIGADE_STATUS[x.status]}</span></div>`).join('')}</div></div>`;
       return;
     }
     const t = c.triage, cat = Triage.CATEGORIES[c.answers.category] || Triage.CATEGORIES.beyleki;
