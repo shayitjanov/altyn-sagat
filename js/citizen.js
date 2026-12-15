@@ -124,7 +124,7 @@
     const steps = [
       ['Çagyryşyňyz dispetçere ýetdi', 0, 'headset'],
       ['Brigada bellenildi' + (c.brigadeId ? ' — ' + c.brigadeId : ''), 1, 'id-badge'],
-      ['Brigada ýolda', 2, 'truck-medical'],
+      ['Brigada ýolda', 2, 'car-side'],
       ['Brigada ýetdi', 3, 'marker'],
     ];
     $('steps').innerHTML = c.status === 'yatyryldy'
@@ -158,7 +158,7 @@
       const b = Store.brigade(c.brigadeId);
       const k = Store.moveProgress(b) || 0;
       const left = Math.max(0, c.etaMin * (1 - k));
-      html = etaCard('truck-medical', `Brigada ${c.brigadeId} ýolda`, `≈ ${Math.ceil(left)} min`, 'ýetmegine galan wagt');
+      html = etaCard('car-side', `Brigada ${c.brigadeId} ýolda`, `≈ ${Math.ceil(left)} min`, 'ýetmegine galan wagt');
     } else if (c.status === 'bellenildi') {
       html = etaCard('id-badge', `Brigada ${c.brigadeId} bellenildi`, `≈ ${Math.ceil(c.etaMin)} min`, 'çaklanýan wagt');
     } else if (c.status === 'taze') {

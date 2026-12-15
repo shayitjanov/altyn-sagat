@@ -41,7 +41,7 @@
     brigadeIcon(b, highlight) {
       return L.divIcon({
         className: '', iconSize: [78, 28], iconAnchor: [39, 14],
-        html: `<div class="mk-brig st-${b.status} ${highlight ? 'hl' : ''}">${ic('truck-medical', true)} ${b.id}<small>${b.type}</small></div>`,
+        html: `<div class="mk-brig st-${b.status} ${highlight ? 'hl' : ''}">${ic('car-side', true)} ${b.id}<small>${b.type}</small></div>`,
       });
     },
     hospitalIcon(h) {
