@@ -3,6 +3,7 @@ const assert = require('assert');
 const Triage = require('../js/triage.js');
 const Dispatch = require('../js/dispatch.js');
 const Sms = require('../js/sms.js');
+const Routing = require('../js/routing.js');
 
 let passed = 0, failed = 0;
 function test(name, fn) {
@@ -96,6 +97,31 @@ test('çaga — çagalar hassahanasyna, uly adam — hiç haçan çagalar hassah
   const pos = { lat: 37.965, lng: 58.331 };
   assert.strictEqual(Dispatch.recommendHospital({ pos, answers: { category: 'sikes' }, triage: { pediatric: true } }, hospitals).id, 'H2');
   assert.notStrictEqual(Dispatch.recommendHospital({ pos, answers: { category: 'sikes' }, triage: { pediatric: false } }, hospitals).id, 'H2');
+});
+
+console.log('Routing (köçeler boýunça hereket)');
+const L = [{ lat: 0, lng: 0 }, { lat: 0, lng: 1 }, { lat: 1, lng: 1 }]; // "L" görnüşli ýol: 2 deň bölek
+test('ugruň ortasy — burç nokadynda (göni çyzykda däl)', () => {
+  const m = Routing.along(L, 0.5);
+  assert.ok(Math.abs(m.lat) < 1e-6 && Math.abs(m.lng - 1) < 1e-6, JSON.stringify(m));
+});
+test('ugruň başy we soňy', () => {
+  assert.deepStrictEqual(Routing.along(L, 0), L[0]);
+  assert.deepStrictEqual(Routing.along(L, 1), L[2]);
+});
+test('galan ýol häzirki nokatdan başlaýar we soňky nokatda gutarýar', () => {
+  const r = Routing.remaining(L, 0.25);
+  assert.ok(Math.abs(r[0].lng - 0.5) < 1e-3);
+  assert.deepStrictEqual(r[r.length - 1], L[2]);
+});
+test('internet ýok bolsa göni çyzyk ätiýaçlygy', () => {
+  const s = Routing.straight({ lat: 37.9, lng: 58.3 }, { lat: 37.95, lng: 58.38 }, 12);
+  assert.strictEqual(s.source, 'LINE'); assert.strictEqual(s.path.length, 2); assert.ok(s.min > 0);
+});
+test('recommend: ýol wagty berlen bolsa şony ulanýar', () => {
+  const recs = Dispatch.recommend(call, brigades, 12, { A: { min: 30, km: 20 }, B: { min: 4, km: 2 } });
+  assert.strictEqual(recs[0].brigade.id, 'B');
+  assert.strictEqual(recs.find(r => r.brigade.id === 'A').eta, 30);
 });
 
 console.log('SMS (internetsiz çagyryş)');

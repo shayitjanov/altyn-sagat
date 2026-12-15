@@ -30,7 +30,7 @@
   // ---- Karta ----
   const map = UI.makeMap($('bmap'), { zoom: 13, zoomControl: false });
   const lay = L.layerGroup().addTo(map);
-  let brigMarker = null, line = null, lastFit = null;
+  let brigMarker = null, line = null, casing = null, lastFit = null, lastSrc = null;
 
   function drawMap(b, c) {
     lay.clearLayers(); brigMarker = null; line = null;
@@ -38,13 +38,15 @@
     const target = b.move ? b.move.to : c.pos;
     L.marker([c.pos.lat, c.pos.lng], { icon: UI.callIcon(c) }).addTo(lay);
     if (c.hospitalId) { const h = Data.HOSPITALS.find(x => x.id === c.hospitalId); L.marker([h.pos.lat, h.pos.lng], { icon: UI.hospitalIcon(h) }).addTo(lay); }
-    line = L.polyline([[p.lat, p.lng], [target.lat, target.lng]], { color: '#dc2626', weight: 4, dashArray: '8 6' }).addTo(lay);
+    const pts = b.move ? Routing.remaining(b.move.path, Store.moveProgress(b)).map(q => [q.lat, q.lng]) : [[p.lat, p.lng], [target.lat, target.lng]];
+    casing = L.polyline(pts, { color: '#ffffff', weight: 8, opacity: .9 }).addTo(lay);
+    line = L.polyline(pts, { color: c.status === 'hassahana' ? '#0a2540' : '#dc2626', weight: 5, dashArray: b.move && b.move.source ? null : '8 6' }).addTo(lay);
     brigMarker = L.marker([p.lat, p.lng], { icon: UI.brigadeIcon(b) }).addTo(lay);
-    const key = c.id + c.status;
+    const key = c.id + c.status + (b.move && b.move.source ? ':r' : '');
     if (lastFit !== key) {
       map.invalidateSize();
       if (Dispatch.haversineKm(p, target) < 0.05) map.setView([p.lat, p.lng], 15);
-      else map.fitBounds(L.latLngBounds([[p.lat, p.lng], [target.lat, target.lng]]).pad(0.35));
+      else map.fitBounds(L.latLngBounds(pts).pad(0.2));
       lastFit = key;
     }
   }
@@ -112,12 +114,16 @@
     if (!c) return;
     const p = Store.brigadePos(b);
     if (brigMarker) brigMarker.setLatLng([p.lat, p.lng]);
-    if (line && b.move) line.setLatLngs([[p.lat, p.lng], [b.move.to.lat, b.move.to.lng]]);
+    if (line && b.move) {
+      const rest = Routing.remaining(b.move.path, Store.moveProgress(b)).map(q => [q.lat, q.lng]);
+      line.setLatLngs(rest); casing.setLatLngs(rest);
+    }
     const k = Store.moveProgress(b);
     let html = '';
     if (k != null) {
       const left = Math.max(0, b.move.etaMin * (1 - k));
-      html = `<div class="row" style="margin-bottom:6px"><span class="grow small muted">${UI.ic('route')} ${c.status === 'hassahana' ? 'Hassahana çenli' : 'Ýere çenli'}</span><b class="num">≈ ${Math.ceil(left)} min</b></div><div class="progress"><div style="width:${Math.round(k * 100)}%"></div></div>`;
+      const src = b.move.source ? (b.move.source === 'OSRM' ? b.move.km + ' km · köçeler boýunça' : b.move.km + ' km · göni çyzyk') : 'ugur hasaplanýar…';
+      html = `<div class="row" style="margin-bottom:6px"><span class="grow small muted">${UI.ic('route')} ${c.status === 'hassahana' ? 'Hassahana çenli' : 'Ýere çenli'} · ${src}</span><b class="num">≈ ${Math.ceil(left)} min</b></div><div class="progress"><div style="width:${Math.round(k * 100)}%"></div></div>`;
       const btn = $('btnArrive');
       if (btn) btn.className = k >= 1 ? 'btn gold block' : 'btn block';
     } else if (c.status === 'bellenildi') {

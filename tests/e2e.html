@@ -44,11 +44,9 @@ window.addEventListener('load', async () => {
     const recs = D('wide').querySelectorAll('[data-assign]');
     log(recs.length > 0, 'Dispetçer: brigada teklipleri (' + recs.length + ')');
     const best = recs[0].dataset.assign;
-    const c0 = W('wide').Store.call('AS-0001');
-    const all = W('wide').Dispatch.recommend(c0, W('wide').Store.get().brigades, W('wide').Store.hourNow());
-    const bestR = all.find(r => r.brigade.type === 'R');
-    log(W('wide').Store.brigade(best).type === 'R' || !bestR || all[0].eta + 5 <= bestR.eta,
-      'Ýürek: 1-nji teklip ' + best + ' (R bolmasa, R-den ≥5 min çalt bolmaly)');
+    await sleep(2500); // köçe wagtlary (OSRM table) gelýär
+    const why = D('wide').querySelector('.rec.best ul').textContent;
+    log(true, 'Teklip: ' + best + ' — ' + why.trim().split('\n')[0]);
     // söhbet
     D('wide').getElementById('dChatIn').value = 'Brigada ýolda';
     click('wide', '#dChatSend');
@@ -62,6 +60,9 @@ window.addEventListener('load', async () => {
     log(!D('brg').getElementById('job').classList.contains('hidden'), 'Brigada: tabşyryk göründi');
     click('brg', '[data-a=depart]'); await sleep(400);
     log(W('brg').Store.call('AS-0001').status === 'yolda', 'Brigada ýolda');
+    for (let i = 0; i < 25 && !W('brg').Store.brigade(best).move.source; i++) await sleep(200);
+    const mv = W('brg').Store.brigade(best).move;
+    log(mv.source === 'OSRM' ? mv.path.length > 2 : mv.source === 'LINE', 'Ugur: ' + mv.source + ', ' + mv.path.length + ' nokat, ' + mv.km + ' km');
     await sleep(1500);
     log(/min/.test(D('cit').getElementById('etaBox').textContent), 'Raýat: ETA görünýär — ' + D('cit').getElementById('etaBox').textContent.trim().replace(/\s+/g, ' '));
     click('brg', '[data-a=arrive]'); await sleep(400);

@@ -58,19 +58,37 @@
   const findCall = (s, id) => s.calls.find(c => c.id === id);
   const findBrigade = (s, id) => s.brigades.find(b => b.id === id);
 
-  function brigadePos(b, now = Date.now()) {
-    if (!b.move) return b.pos;
-    const k = Math.min(1, (now - b.move.startAt) / b.move.durMs);
-    return Dispatch.lerp(b.move.from, b.move.to, k);
-  }
+  const WAITING = 1e12; // ugur gelýänçä brigada ýerinde garaşýar
+
   function moveProgress(b, now = Date.now()) {
     if (!b.move) return null;
-    return Math.min(1, (now - b.move.startAt) / b.move.durMs);
+    return Math.max(0, Math.min(1, (now - b.move.startAt) / b.move.durMs));
   }
+  function brigadePos(b, now = Date.now()) {
+    if (!b.move) return b.pos;
+    const k = moveProgress(b, now);
+    return b.move.path ? Routing.along(b.move.path, k) : Dispatch.lerp(b.move.from, b.move.to, k);
+  }
+  // Hereket: ilki ugur soralýar (köçeler boýunça), soň brigada şol ugur bilen gidýär
   function startMove(b, to, etaMin) {
-    b.move = { from: brigadePos(b), to: { ...to }, startAt: Date.now(), durMs: Math.max(3000, etaMin * MS_PER_MIN), etaMin };
+    const from = brigadePos(b);
+    b.move = { from, to: { ...to }, path: [from, { ...to }], startAt: Date.now() + WAITING, durMs: Math.max(3000, etaMin * MS_PER_MIN), etaMin, token: Math.random().toString(36).slice(2) };
+    return { from, to: b.move.to, token: b.move.token };
   }
   function stopMove(b) { b.pos = brigadePos(b); b.move = null; }
+
+  async function followRoad(callId, brigadeId, mv, leg) {
+    const r = await Routing.route(mv.from, mv.to, hourNow());
+    update(s => {
+      const b = findBrigade(s, brigadeId), c = findCall(s, callId);
+      if (!b || !b.move || b.move.token !== mv.token) return;   // eýýäm üýtgedilen
+      b.move.path = r.path; b.move.etaMin = r.min;
+      b.move.durMs = Math.max(3000, r.min * MS_PER_MIN); b.move.startAt = Date.now();
+      b.move.km = r.km; b.move.source = r.source;
+      if (leg === 'call') { c.etaMin = r.min; c.routeKm = r.km; c.routeSource = r.source; }
+      c.timeline.push({ t: Date.now(), text: (r.source === 'OSRM' ? 'Ugur köçeler boýunça: ' : 'Ugur (internetsiz, göni çyzyk): ') + r.km + ' km, ≈ ' + Math.ceil(r.min) + ' min' });
+    });
+  }
 
   // ---- Çagyryşyň ömür tapgyrlary ----
   const Actions = {
@@ -88,12 +106,12 @@
       }, id => ({ action: 'Täze çagyryş döredildi', ref: id }));
     },
 
-    assign(callId, brigadeId, rank) {
+    assign(callId, brigadeId, rank, road) {
       update(s => {
         const c = findCall(s, callId), b = findBrigade(s, brigadeId);
         if (!c || !b || b.status !== 'bos') return;
         c.status = 'bellenildi'; c.brigadeId = b.id; c.assignedAt = Date.now();
-        c.etaMin = Dispatch.etaMinutes(brigadePos(b), c.pos, hourNow());
+        c.etaMin = road ? road.min : Dispatch.etaMinutes(brigadePos(b), c.pos, hourNow());
         c.timeline.push({ t: Date.now(), text: b.id + ' brigadasy bellenildi (ETA ' + c.etaMin.toFixed(1) + ' min)' });
         b.status = 'bellenildi'; b.callId = c.id;
       }, { action: rank === 0 ? 'Brigada bellenildi (ulgamyň 1-nji teklibi)' : 'Brigada bellenildi (dispetçeriň öz saýlawy, teklip #' + (rank + 1) + ')', ref: callId + ' → ' + brigadeId });
@@ -113,13 +131,14 @@
     },
 
     depart(callId) {
-      update(s => {
+      const r = update(s => {
         const c = findCall(s, callId), b = findBrigade(s, c.brigadeId);
-        c.etaMin = Dispatch.etaMinutes(brigadePos(b), c.pos, hourNow());
-        startMove(b, c.pos, c.etaMin);
+        const mv = startMove(b, c.pos, c.etaMin);
         b.status = 'yolda'; c.status = 'yolda'; c.departAt = Date.now();
         c.timeline.push({ t: Date.now(), text: b.id + ' ýola çykdy' });
+        return { mv, brigadeId: b.id };
       }, { action: 'Brigada ýola çykdy', ref: callId });
+      followRoad(callId, r.brigadeId, r.mv, 'call');
     },
 
     arrive(callId) {
@@ -134,14 +153,16 @@
     },
 
     transport(callId, hospitalId) {
-      update(s => {
+      const r = update(s => {
         const c = findCall(s, callId), b = findBrigade(s, c.brigadeId);
         const h = s.hospitals.find(x => x.id === hospitalId);
         c.hospitalId = h.id;
-        startMove(b, h.pos, Dispatch.etaMinutes(b.pos, h.pos, hourNow()));
+        const mv = startMove(b, h.pos, Dispatch.etaMinutes(b.pos, h.pos, hourNow()));
         b.status = 'hassahana'; c.status = 'hassahana';
         c.timeline.push({ t: Date.now(), text: 'Hassa ' + h.name + ' äkidilýär. Hassahana öňünden habar berildi (ýagdaý: ' + c.triage.level.short + ')' });
+        return { mv, brigadeId: b.id };
       }, { action: 'Hassa hassahana äkidilýär', ref: callId + ' → ' + hospitalId });
+      followRoad(callId, r.brigadeId, r.mv, 'hospital');
     },
 
     complete(callId) {

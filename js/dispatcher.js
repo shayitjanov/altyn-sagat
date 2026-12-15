@@ -64,22 +64,52 @@
     state.brigades.forEach(b => {
       const p = Store.brigadePos(b);
       layers.brigades[b.id] && layers.brigades[b.id].setLatLng([p.lat, p.lng]);
-      if (b.move) L.polyline([[p.lat, p.lng], [b.move.to.lat, b.move.to.lng]], { color: '#dc2626', weight: 3, dashArray: '6 6' }).addTo(layers.lines);
+      if (b.move) {
+        // Galan ýol — köçeler boýunça (OSRM), ýa-da ugur gelýänçä göni çyzyk
+        const rest = Routing.remaining(b.move.path, Store.moveProgress(b)).map(q => [q.lat, q.lng]);
+        L.polyline(rest, { color: '#ffffff', weight: 7, opacity: .9 }).addTo(layers.lines);
+        L.polyline(rest, { color: b.status === 'hassahana' ? '#0a2540' : '#dc2626', weight: 4, dashArray: b.move.source ? null : '6 8' }).addTo(layers.lines);
+      }
     });
     layers.rec.clearLayers();
     const c = selectedCall();
     const recs = recommendationsFor(c);
     if (c && recs[0]) {
-      const p = recs[0].brigade.pos;
-      L.polyline([[p.lat, p.lng], [c.pos.lat, c.pos.lng]], { color: '#e0a100', weight: 4, opacity: .9, dashArray: '2 8' }).addTo(layers.rec);
+      const from = recs[0].brigade.pos, key = c.id + '>' + recs[0].brigade.id;
+      const pv = previews[key];
+      const pts = pv ? pv.path.map(q => [q.lat, q.lng]) : [[from.lat, from.lng], [c.pos.lat, c.pos.lng]];
+      L.polyline(pts, { color: '#ffffff', weight: 8, opacity: .85 }).addTo(layers.rec);
+      L.polyline(pts, { color: '#e0a100', weight: 5, opacity: .95, dashArray: pv ? null : '2 8' }).addTo(layers.rec);
+      if (!pv && !pending.has(key)) {
+        pending.add(key);
+        Routing.route(from, c.pos, Store.hourNow()).then(r => { previews[key] = r; pending.delete(key); moveTick(); });
+      }
     }
   }
+  const previews = {}, roadTimes = {}, pending = new Set();
 
   // ---- Kömekçiler ----
   const selectedCall = () => selectedId && Store.call(selectedId);
+  // Ähli boş brigadalardan hassa çenli köçeler boýunça wagt — bir OSRM soragy bilen
   function recommendationsFor(c) {
     if (!c || c.status !== 'taze') return [];
-    return Dispatch.recommend(c, Store.get().brigades.map(b => ({ ...b, pos: Store.brigadePos(b) })), Store.hourNow());
+    const free = Store.get().brigades.filter(b => b.status === 'bos').map(b => ({ ...b, pos: Store.brigadePos(b) }));
+    const key = c.id + ':' + free.map(b => b.id).join(',');
+    if (!roadTimes[key] && !pending.has(key)) {
+      pending.add(key);
+      Routing.table(free.map(b => b.pos), c.pos, Store.hourNow()).then(res => {
+        pending.delete(key);
+        roadTimes[key] = {};
+        if (res) free.forEach((b, i) => { if (res[i]) roadTimes[key][b.id] = res[i]; });
+        renderAll(Store.get());
+      });
+    }
+    const road = roadTimes[key];
+    return Dispatch.recommend(c, free, Store.hourNow(), road && Object.keys(road).length ? road : null);
+  }
+  function roadFor(c, brigadeId) {
+    const k = Object.keys(roadTimes).find(x => x.startsWith(c.id + ':'));
+    return k && roadTimes[k][brigadeId];
   }
   const sortCalls = calls => calls.slice().sort((a, b) => {
     const aa = UI.ACTIVE.includes(a.status) ? 0 : 1, bb = UI.ACTIVE.includes(b.status) ? 0 : 1;
@@ -183,14 +213,16 @@
           <div class="eta"><b>${Math.ceil(r.eta)}</b> <span>min</span><br>
           <button class="btn sm ${i === 0 ? 'gold' : 'ghost'}" style="margin-top:4px" data-assign="${r.brigade.id}" data-rank="${i}">Belle</button></div></div>`).join('')
         : `<div class="alert warn">${UI.ic('triangle-warning')}<span>Häzir boş brigada ýok. Çagyryş derejesi boýunça nobatda saklanýar.</span></div>`;
-      html += `<div class="small muted">${UI.ic('info')} ETA: aralyk × ýol koeffisiýenti; ${Dispatch.trafficLabel(Store.hourNow()).toLowerCase()} hasaba alnan.</div></div>`;
+      const onRoad = recs.some(r => r.why[0].startsWith('Ýol boýunça'));
+      html += `<div class="small muted">${UI.ic(onRoad ? 'route' : 'info')} ${onRoad ? 'ETA köçeler boýunça (OSRM, OpenStreetMap)' : 'ETA çaklama: aralyk × ýol koeffisiýenti (köçe ugry ýüklenýär…)'}; ${Dispatch.trafficLabel(Store.hourNow()).toLowerCase()} hasaba alnan.</div></div>`;
     } else if (c.brigadeId && active) {
       const b = Store.brigade(c.brigadeId);
       const k = Store.moveProgress(b);
       html += `<div class="sec"><h3>${UI.ic('ambulance')} Brigada</h3><div class="kv">
         <div>Brigada</div><div><b>${b.id}</b> · ${Data.BRIGADE_TYPES[b.type].label}</div>
         <div>Ýagdaýy</div><div><span class="st-dot ${b.status}">${UI.BRIGADE_STATUS[b.status]}</span></div>
-        <div>ETA</div><div id="etaLeft">${etaText(c, b)}</div></div>
+        <div>ETA</div><div id="etaLeft">${etaText(c, b)}</div>
+        ${c.routeKm ? `<div>Ugur</div><div>${UI.ic('route')} ${c.routeKm} km · ${c.routeSource === 'OSRM' ? 'köçeler boýunça' : 'göni çyzyk (internetsiz)'}</div>` : ''}</div>
         ${k != null ? `<div class="progress" style="margin-top:10px"><div id="etaBar" style="width:${Math.round(k * 100)}%"></div></div>` : ''}</div>`;
     }
     $('callMain').innerHTML = html;
@@ -213,7 +245,7 @@
   $('callMain').onclick = e => {
     const c = selectedCall(); if (!c) return;
     const a = e.target.closest('[data-assign]');
-    if (a) { Store.Actions.assign(c.id, a.dataset.assign, +a.dataset.rank); return; }
+    if (a) { Store.Actions.assign(c.id, a.dataset.assign, +a.dataset.rank, roadFor(c, a.dataset.assign)); return; }
     const p = e.target.closest('[data-prio]');
     if (p && +p.dataset.prio !== c.triage.priority) { Store.Actions.overridePriority(c.id, +p.dataset.prio); return; }
     if (e.target.closest('#revealPhone')) { phoneShown[c.id] = true; Store.Actions.revealPhone(c.id); }

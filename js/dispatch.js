@@ -37,14 +37,16 @@
     return Math.round((PREP_MIN + km / speed * 60) * 10) / 10;
   }
 
-  function recommend(call, brigades, hour) {
+  // road: { brigadeId: { min, km } } — köçeler boýunça hasaplanan wagt (OSRM); ýok bolsa göni çyzyk bahasy
+  function recommend(call, brigades, hour, road) {
     const t = call.triage;
     return brigades
       .filter(b => b.status === 'bos')
       .map(b => {
-        const eta = etaMinutes(b.pos, call.pos, hour);
+        const r = road && road[b.id];
+        const eta = r ? r.min : etaMinutes(b.pos, call.pos, hour);
         let score = eta;
-        const why = ['ETA ' + eta.toFixed(1) + ' min'];
+        const why = [r ? 'Ýol boýunça ' + r.km + ' km · ' + eta.toFixed(1) + ' min' : 'ETA ' + eta.toFixed(1) + ' min (çaklama)'];
         if (t.needsResus) {
           if (b.type === 'R') why.push('Reanimasiýa brigadasy — gerekli');
           else { score += 5; why.push('Reanimasiýa enjamy ýok (+5)'); }

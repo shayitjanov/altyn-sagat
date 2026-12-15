@@ -65,7 +65,7 @@ Lukmançylykda **«altyn sagat»** — agyr şikes, infarkt ýa-da insult ýüze
 | 3 | Standart suratly soraglar (huşy, dem alşy, gan akma, ýaşy) | Ilkinji maglumatlary standartlaşdyrmak | ✅ Taýýar |
 | 4 | Ileri tutma derejesi + düşündiriş, dispetçer üýtgedip bilýär | Çagyryşlary kabul etmek we paýlamak | ✅ Taýýar |
 | 5 | Brigada teklibi: aralyk × ýol hereketi × brigadanyň görnüşi | Brigada saýlamagyň algoritmi | ✅ Taýýar |
-| 6 | Ýol hereketiniň dykyz sagatlaryny hasaba alýan ETA | Ugur meýilleşdiriş | ✅ Taýýar (ýönekeý model) |
+| 6 | Köçeler boýunça ugur (OSRM) + dykyz sagatlary hasaba alýan ETA; brigada kartada ýol boýunça hereket edýär | Ugur meýilleşdiriş | ✅ Taýýar (internetsiz — göni çyzyk ätiýaçlygy) |
 | 7 | Janly karta, brigadalaryň hereketi, ýylylyk kartasy | Dolandyryş paneli | ✅ Taýýar |
 | 8 | Statistika, maksat wagtyna laýyklyk, CSV hasabat | Statistika we hasabat moduly | ✅ Taýýar |
 | 9 | Raýat ↔ dispetçer söhbetdeşligi | Ygtybarly maglumat alyş-çalşygy | ✅ Taýýar |
@@ -86,7 +86,11 @@ Lukmançylykda **«altyn sagat»** — agyr şikes, infarkt ýa-da insult ýüze
 
 **Brigada teklibi** (`js/dispatch.js`):
 `bal = ETA + (reanimasiýa gerek, emma brigada R däl ? +5) + (R brigadasy ýeňil çagyryşa ? +3) − (çaga we pediatrik brigada ? 2)`
-ETA = göni aralyk × 1.35 (ýol koeffisiýenti) ÷ 45 km/sag × ýol hereketiniň koeffisiýenti (07–10 we 17–20: ×1.4; gije: ×0.8) + 1 min taýýarlyk. Iň pes 3 bal görkezilýär; **karary dispetçer berýär**, ulgamyň teklibinden tapawutly saýlaw audit žurnalyna ýazylýar.
+**Köçeler boýunça ugur** (`js/routing.js`) — brigada «dikuçar ýaly» göni çyzyk bilen däl, **hakyky köçeler boýunça** hereket edýär:
+- Ähli boş brigadalardan hassa çenli ýol wagty **bir soragda** hasaplanýar (OSRM *table*) we brigada teklibi şol wagta esaslanýar.
+- Brigada ýola çykanda doly ugur (köçeleriň geometriýasy) alynýar; kartada brigada şol ugur boýunça hereket edýär, öňündäki galan ýol çyzylýar.
+- ETA = OSRM ýol wagty × 0.85 (signal bilen) × ýol hereketiniň koeffisiýenti (07–10 we 17–20: ×1.4; gije: ×0.8) + 1 min taýýarlyk.
+- **Internet ýok bolsa** — awtomatik ätiýaçlyk: göni aralyk × 1.35 ÷ 45 km/sag (ulgam işlemegini dowam edýär). Iň pes 3 bal görkezilýär; **karary dispetçer berýär**, ulgamyň teklibinden tapawutly saýlaw audit žurnalyna ýazylýar.
 
 ## 7. Garaşylýan peýda
 
@@ -111,6 +115,7 @@ ETA = göni aralyk × 1.35 (ýol koeffisiýenti) ÷ 45 km/sag × ýol hereketini
 | Awtomatik anonimleşdirme | ✅ Tamamlananda telefon, bellik, ýazyşmalar aýrylýar, koordinatlar ~100 m çenli tegeleklenýär | + saklamak möhleti syýasaty |
 | XSS goragy | ✅ Ähli ulanyjy teksti zyýansyzlandyrylýar (synag bilen barlanan) | + CSP |
 | Şifrlemek | HTTPS (GitHub Pages) | TLS + maglumat bazasynda şifrlemek, ýurt içindäki serwer |
+| Ugur serweri | Açyk OSRM demo serweri (diňe sintetik koordinatlar iberilýär) | OSRM ýurt içindäki serwerde — hassanyň ýerleşişi daşary çykmaýar |
 | Lukmançylyk howpsuzlygy | ✅ Algoritmler diňe teklip; dispetçer derejäni we brigadany üýtgedip bilýär | + kliniki barlag we tassyklama |
 
 ## 9. Tehniki amala aşyrylyşy
@@ -131,13 +136,14 @@ altyn-sagat/
 ├── js/
 │   ├── triage.js     Ileri tutma algoritmi
 │   ├── dispatch.js   ETA we brigada teklibi
+│   ├── routing.js    Köçeler boýunça ugur (OSRM)
 │   ├── sms.js        Internetsiz SMS kodlaýjy
 │   ├── store.js      Ýagdaý, sinhronlaşdyrma, audit
 │   ├── data.js       Sintetik maglumatlar
 │   └── ui.js, citizen.js, dispatcher.js, brigade.js
 ├── tests/
-│   ├── run.js        Algoritm synaglary (20)
-│   └── e2e.html      Doly ssenariý synagy (20)
+│   ├── run.js        Algoritm synaglary (25)
+│   └── e2e.html      Doly ssenariý synagy (21)
 └── vendor/          Leaflet, Uicons (Flaticon), Inter — internetsiz işlemek üçin
 ```
 
@@ -158,8 +164,8 @@ Demo PIN-ler (aýratyn sahypalarda): dispetçer `0303`, brigada `1111`.
 
 **Synaglar:**
 ```bash
-node tests/run.js                              # 20 algoritm synagy
-# http://localhost:8000/tests/e2e.html         # 20 doly ssenariý synagy
+node tests/run.js                              # 25 algoritm synagy
+# http://localhost:8000/tests/e2e.html         # 21 doly ssenariý synagy
 ```
 
 ## 11. Geljekde ösdürmek
@@ -176,6 +182,7 @@ node tests/run.js                              # 20 algoritm synagy
 |---|---|---|
 | [Leaflet](https://leafletjs.com) 1.9.4 | BSD-2-Clause | Karta |
 | [OpenStreetMap](https://www.openstreetmap.org) karta bölekleri | ODbL, © OpenStreetMap goşant berijileri | Karta fony |
+| [OSRM](https://project-osrm.org) (Open Source Routing Machine) | BSD-2-Clause; demo serwer | Köçeler boýunça ugur we ýol wagty |
 | [Uicons by Flaticon](https://www.flaticon.com/uicons) | Flaticon License (salgylanma bilen mugt) | Interfeýs nyşanlary |
 | [Inter](https://rsms.me/inter/) şrifti | SIL Open Font License 1.1 | Şrift |
 
