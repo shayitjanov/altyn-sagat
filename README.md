@@ -13,11 +13,11 @@
 
 | | Ady | ÝOJ, ugry, ýyly |
 |---|---|---|
-| 1 | *[doldurylmaly]* | |
-| 2 | *[doldurylmaly]* | |
-| 3 | *[doldurylmaly]* | |
+| 1 | Çäjekow Maksat | Türkmen oba hojalyk instituty, Maglumat ulgamlary we tehnologiýalary, III ýyl |
+| 2 | Rahmanow Şamyrat | Türkmen oba hojalyk instituty, Maglumat howpsuzlygynyň menejmenti (o.h), IV ýyl |
+| 3 | Haýytjanow Süleýman | Türkmen oba hojalyk instituty, Maglumat ulgamlary we tehnologiýalary, III ýyl |
 
-Ýolbaşçy mugallym: *[doldurylmaly]*
+Ýolbaşçy mugallym: Welkakaýew Tahyr, Kompýuter tehnologiýalary kafedrasynyň müdiri, mugallym.
 
 ## 2. Meseläniň beýany
 
