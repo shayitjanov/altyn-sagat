@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tk">
+<head><meta charset="utf-8"><title>Altyn Sagat — e2e synag</title>
+<style>iframe{width:420px;height:800px;border:1px solid #ccc} #wide{width:1300px}</style></head>
+<body>
+<pre id="report">RUNNING</pre>
+<iframe id="cit" src="../citizen.html?demo=1"></iframe>
+<iframe id="wide" src="../dispatcher.html?demo=1"></iframe>
+<iframe id="brg" src="../brigade.html?demo=1"></iframe>
+<script>
+const out = [], errors = [];
+const log = (ok, msg) => out.push((ok ? 'PASS ' : 'FAIL ') + msg);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const W = id => document.getElementById(id).contentWindow;
+const D = id => W(id).document;
+const click = (id, sel) => { const el = D(id).querySelector(sel); if (!el) throw new Error('yok: ' + id + ' ' + sel); el.click(); };
+
+window.addEventListener('load', async () => {
+  try {
+    ['cit', 'wide', 'brg'].forEach(id => {
+      W(id).addEventListener('error', e => errors.push(id + ': ' + e.message));
+      const ce = W(id).console.error; W(id).console.error = (...a) => { errors.push(id + ' console: ' + a.join(' ')); ce.apply(W(id).console, a); };
+    });
+    W('wide').Store.Actions.reset();
+    await sleep(400);
+
+    // 1. Raýat: SOS → ýürek → soraglar → iber
+    click('cit', '#btnSos');
+    click('cit', '.cat[data-k=yurek]');
+    click('cit', '[data-k=conscious] [data-v="1"]');
+    click('cit', '[data-k=breathing] [data-v="1"]');
+    click('cit', '[data-k=ageGroup] [data-v=garry]');
+    click('cit', '#optText');
+    click('cit', '#btnSend');
+    await sleep(500);
+    log(!D('cit').getElementById('s-track').classList.contains('hidden'), 'Raýat: yzarlamak ekrany açyldy');
+    const st = W('wide').Store.get();
+    log(st.calls.length === 1 && st.calls[0].triage.priority === 1, 'Çagyryş döredildi, dereje GYZYL (ýürek)');
+
+    // 2. Dispetçer
+    log(D('wide').querySelectorAll('.queue-item').length === 1, 'Dispetçer: nobatda 1 çagyryş');
+    log(!!D('wide').querySelector('.alert.txt'), 'Dispetçer: diňe-tekst duýduryşy görünýär');
+    const recs = D('wide').querySelectorAll('[data-assign]');
+    log(recs.length > 0, 'Dispetçer: brigada teklipleri (' + recs.length + ')');
+    const best = recs[0].dataset.assign;
+    const c0 = W('wide').Store.call('AS-0001');
+    const all = W('wide').Dispatch.recommend(c0, W('wide').Store.get().brigades, W('wide').Store.hourNow());
+    const bestR = all.find(r => r.brigade.type === 'R');
+    log(W('wide').Store.brigade(best).type === 'R' || !bestR || all[0].eta + 5 <= bestR.eta,
+      'Ýürek: 1-nji teklip ' + best + ' (R bolmasa, R-den ≥5 min çalt bolmaly)');
+    // söhbet
+    D('wide').getElementById('dChatIn').value = 'Brigada ýolda';
+    click('wide', '#dChatSend');
+    await sleep(300);
+    D('wide').querySelector('[data-assign="' + best + '"]').click();
+    await sleep(500);
+    log(W('wide').Store.call('AS-0001').status === 'bellenildi', 'Brigada bellenildi');
+    log(D('cit').getElementById('chatLog').textContent.includes('Brigada ýolda'), 'Raýat dispetçeriň habaryny gördi');
+
+    // 3. Brigada
+    log(!D('brg').getElementById('job').classList.contains('hidden'), 'Brigada: tabşyryk göründi');
+    click('brg', '[data-a=depart]'); await sleep(400);
+    log(W('brg').Store.call('AS-0001').status === 'yolda', 'Brigada ýolda');
+    await sleep(1500);
+    log(/min/.test(D('cit').getElementById('etaBox').textContent), 'Raýat: ETA görünýär — ' + D('cit').getElementById('etaBox').textContent.trim().replace(/\s+/g, ' '));
+    click('brg', '[data-a=arrive]'); await sleep(400);
+    const c = W('brg').Store.call('AS-0001');
+    log(c.status === 'yerinde' && c.responseMin > 0, 'Ýerine ýetdi, jogap wagty ' + c.responseMin + ' min');
+    log(D('brg').getElementById('hospSel').value === 'H3', 'Teklip edilýän hassahana: Ýürek merkezi (H3)');
+    click('brg', '[data-a=transport]'); await sleep(400);
+    click('brg', '[data-a=complete]'); await sleep(400);
+    const done = W('brg').Store.call('AS-0001');
+    log(done.status === 'tamamlandy' && done.phone === null && done.anonymized, 'Tamamlandy we anonimleşdirildi');
+    log(W('brg').Store.brigade(best).status === 'bos', 'Brigada ýene boş');
+
+    // 4. SMS ýoly
+    click('cit', '#btnCancel'); await sleep(300); // "Täze çagyryş" → sahypa täzelenýär
+    await sleep(1200);
+    click('cit', '#optOffline');
+    click('cit', '#btnSos');
+    click('cit', '.cat[data-k=sikes]');
+    click('cit', '#btnSend'); await sleep(300);
+    log(!D('cit').getElementById('s-sms').classList.contains('hidden') && D('cit').getElementById('smsText').textContent.startsWith('03AS;'), 'Internetsiz: SMS döredildi — ' + D('cit').getElementById('smsText').textContent);
+    click('cit', '#btnSmsSim'); await sleep(500);
+    const sms = W('wide').Store.get().calls.find(x => x.source === 'SMS');
+    log(!!sms, 'SMS çagyryşy dispetçere ýetdi (' + (sms && sms.id) + ')');
+
+    // 5. Statistika we žurnal
+    click('wide', '[data-t=stats]'); await sleep(300);
+    log(D('wide').querySelectorAll('#t-stats .bars div').length === 24, 'Statistika: 24 sagat diagrammasy');
+    click('wide', '[data-t=audit]'); await sleep(300);
+    log(D('wide').querySelectorAll('#t-audit tr').length >= 7, 'Audit žurnaly: ' + D('wide').querySelectorAll('#t-audit tr').length + ' ýazgy');
+    // XSS barlagy
+    W('wide').Store.Actions.message(sms.id, 'rayat', '<img src=x onerror="window.__xss=1">');
+    click('wide', '[data-t=call]'); await sleep(300);
+    log(!W('wide').__xss && !W('cit').__xss, 'XSS goragy: HTML habarlar zyýansyzlandyrylýar');
+  } catch (e) {
+    errors.push('TEST: ' + e.message);
+  }
+  out.push('JS ERRORS: ' + (errors.length ? '\n  ' + errors.join('\n  ') : 'none'));
+  const fails = out.filter(l => l.startsWith('FAIL')).length;
+  out.push('RESULT: ' + (fails || errors.length ? 'FAILED' : 'ALL PASSED') + ' (' + out.filter(l => l.startsWith('PASS')).length + ' pass, ' + fails + ' fail)');
+  document.getElementById('report').textContent = out.join('\n');
+  document.title = 'DONE';
+});
+</script>
+</body>
+</html>

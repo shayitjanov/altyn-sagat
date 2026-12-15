@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Altyn Sagat — Doly demo</title>
+<link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body style="background:#0e1b30">
+<div class="topbar">
+  <a href="index.html" class="logo" style="color:#fff;text-decoration:none"><div class="dot">◷</div>Altyn Sagat <span class="sub">· Doly demo: raýat → dispetçer → brigada</span></a>
+  <div class="grow"></div>
+  <span class="chip">Ähli maglumatlar sintetik</span>
+  <button class="btn ghost sm" style="color:#fff;border-color:rgba(255,255,255,.3)" id="reload">⟲ Ekranlary täzele</button>
+</div>
+<div class="demo">
+  <div class="col">
+    <div class="lbl"><span class="n">1</span>Raýat — SOS çagyryşy</div>
+    <div class="frame"><iframe src="citizen.html?demo=1" title="Raýat"></iframe></div>
+  </div>
+  <div class="col">
+    <div class="lbl"><span class="n">2</span>Dispetçer — kabul etmek, baha bermek, brigada bellemek</div>
+    <div class="frame wide"><iframe src="dispatcher.html?demo=1" title="Dispetçer"></iframe></div>
+  </div>
+  <div class="col">
+    <div class="lbl"><span class="n">3</span>Tiz kömek brigadasy</div>
+    <div class="frame"><iframe src="brigade.html?demo=1" title="Brigada"></iframe></div>
+  </div>
+</div>
+<script>
+  document.getElementById('reload').onclick = () => document.querySelectorAll('iframe').forEach(f => f.contentWindow.location.reload());
+</script>
+</body>
+</html>

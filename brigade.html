@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Altyn Sagat — Brigada</title>
+<meta name="theme-color" content="#0b2545">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body class="phone">
+<div class="login hidden" id="login">
+  <div class="login-card">
+    <div class="logo" style="color:var(--navy)"><div class="dot">◷</div>Altyn Sagat</div>
+    <h3>Brigada girişi</h3>
+    <input type="password" id="lgPin" placeholder="PIN kod" inputmode="numeric">
+    <button class="btn gold block" id="lgBtn">Gir</button>
+    <div class="small muted" id="lgMsg">Prototip: PIN <b>1111</b>.</div>
+  </div>
+</div>
+
+<div class="phone-app">
+  <div class="phone-head">
+    <div class="logo"><div class="dot">◷</div>Brigada</div>
+    <select id="brigSel" style="width:auto;padding:6px;font-size:12px"></select>
+  </div>
+  <section class="screen">
+    <div id="idle"></div>
+    <div id="job" class="hidden">
+      <div class="brig-card">
+        <div class="hd" id="jobHead"></div>
+        <div class="bd">
+          <div id="jobInfo"></div>
+          <div id="bmap"></div>
+          <div id="etaWrap"></div>
+          <div id="actions" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/data.js?v=2"></script>
+<script src="js/triage.js?v=2"></script>
+<script src="js/dispatch.js?v=2"></script>
+<script src="js/sms.js?v=2"></script>
+<script src="js/store.js?v=2"></script>
+<script src="js/ui.js?v=2"></script>
+<script src="js/brigade.js?v=2"></script>
+</body>
+</html>

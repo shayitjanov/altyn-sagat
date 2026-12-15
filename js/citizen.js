@@ -96,12 +96,18 @@
   let cancelArmed = false;
   $('btnCancel').onclick = () => {
     const c = Store.call(myId());
-    if (!c || !UI.ACTIVE.includes(c.status)) { sessionStorage.removeItem(MY); location.reload(); return; }
+    if (!c || !UI.ACTIVE.includes(c.status)) { resetHome(); return; }
     if (!cancelArmed) { cancelArmed = true; $('btnCancel').textContent = 'Tassyklamak üçin ýene bir gezek basyň'; setTimeout(() => { cancelArmed = false; render(Store.get()); }, 3000); return; }
     Store.Actions.cancel(myId(), 'raýat');
   };
 
   const myId = () => sessionStorage.getItem(MY);
+
+  function resetHome() {
+    sessionStorage.removeItem(MY);
+    answers = {}; $('note').value = ''; $('optText').checked = false; $('optOffline').checked = false;
+    netLabel(); locate(); show('s-home');
+  }
 
   // ---- Yzarlamak ekrany ----
   function render(state) {

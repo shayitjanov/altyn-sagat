@@ -20,6 +20,8 @@
 
   // ---- Karta ----
   const map = UI.makeMap($('map'), { zoom: 13 });
+  setTimeout(() => map.invalidateSize(), 300);
+  addEventListener('resize', () => map.invalidateSize());
   const layers = { calls: {}, brigades: {}, lines: L.layerGroup().addTo(map), rec: L.layerGroup().addTo(map) };
   const hospLayer = L.layerGroup().addTo(map);
   const heatLayer = L.layerGroup();
@@ -111,9 +113,9 @@
       <span class="chip">Täze: <b>${active.filter(c => c.status === 'taze').length}</b></span>
       <span class="chip">Işjeň: <b>${active.length}</b></span>
       <span class="chip">Boş brigada: <b>${free}/${state.brigades.length}</b></span>
-      <span class="chip">🚦 ${Dispatch.trafficLabel(h)}</span>
-      <span class="chip">👤 ${UI.esc(S.actor())}</span>
-      <span class="chip" style="background:rgba(224,161,0,.25)">Sintetik maglumatlar</span>`;
+      <span class="chip xs">🚦 ${Dispatch.trafficLabel(h)}</span>
+      <span class="chip xs">👤 ${UI.esc(S.actor())}</span>
+      <span class="chip xs" style="background:rgba(224,161,0,.25)">Sintetik maglumatlar</span>`;
   }
 
   // ---- Nobat ----

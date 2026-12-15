@@ -140,7 +140,7 @@
         c.hospitalId = h.id;
         startMove(b, h.pos, Dispatch.etaMinutes(b.pos, h.pos, hourNow()));
         b.status = 'hassahana'; c.status = 'hassahana';
-        c.timeline.push({ t: Date.now(), text: 'Hassa ' + h.name + ' äkidilýär' });
+        c.timeline.push({ t: Date.now(), text: 'Hassa ' + h.name + ' äkidilýär. Hassahana öňünden habar berildi (ýagdaý: ' + c.triage.level.short + ')' });
       }, { action: 'Hassa hassahana äkidilýär', ref: callId + ' → ' + hospitalId });
     },
 
