@@ -135,7 +135,7 @@ altyn-sagat/
 │   ├── data.js       Sintetik maglumatlar
 │   └── ui.js, citizen.js, dispatcher.js, brigade.js
 ├── tests/
-│   ├── run.js        Algoritm synaglary (18)
+│   ├── run.js        Algoritm synaglary (20)
 │   └── e2e.html      Doly ssenariý synagy (20)
 └── vendor/leaflet/   Karta kitaphanasy
 ```
@@ -157,7 +157,7 @@ Demo PIN-ler (aýratyn sahypalarda): dispetçer `0303`, brigada `1111`.
 
 **Synaglar:**
 ```bash
-node tests/run.js                              # 18 algoritm synagy
+node tests/run.js                              # 20 algoritm synagy
 # http://localhost:8000/tests/e2e.html         # 20 doly ssenariý synagy
 ```
 

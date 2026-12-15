@@ -83,6 +83,21 @@ test('boş brigada ýok bolsa — boş sanaw', () => {
   assert.deepStrictEqual(Dispatch.recommend(call, [brigades[2]], 12), []);
 });
 
+const hospitals = [
+  { id: 'H1', profile: 'umumy', pos: { lat: 37.935, lng: 58.375 } },
+  { id: 'H2', profile: 'caga', pos: { lat: 37.965, lng: 58.33 } },
+  { id: 'H3', profile: 'yurek', pos: { lat: 37.955, lng: 58.41 } },
+];
+test('ýürek hassasy şäheriň beýleki çetinde bolsa-da ýürek merkezine', () => {
+  const c = { pos: { lat: 37.945, lng: 58.29 }, answers: { category: 'yurek' }, triage: { pediatric: false } };
+  assert.strictEqual(Dispatch.recommendHospital(c, hospitals).id, 'H3');
+});
+test('çaga — çagalar hassahanasyna, uly adam — hiç haçan çagalar hassahanasyna däl', () => {
+  const pos = { lat: 37.965, lng: 58.331 };
+  assert.strictEqual(Dispatch.recommendHospital({ pos, answers: { category: 'sikes' }, triage: { pediatric: true } }, hospitals).id, 'H2');
+  assert.notStrictEqual(Dispatch.recommendHospital({ pos, answers: { category: 'sikes' }, triage: { pediatric: false } }, hospitals).id, 'H2');
+});
+
 console.log('SMS (internetsiz çagyryş)');
 test('kodlamak we yzyna açmak birmeňzeş netije berýär', () => {
   const c = { pos: { lat: 37.95123, lng: 58.38012 }, answers: { category: 'yurek', conscious: false, breathing: true, heavyBleeding: false, ageGroup: 'garry' }, textOnly: true };

@@ -65,7 +65,8 @@
       .map(h => {
         let score = haversineKm(call.pos, h.pos);
         if (t.pediatric && h.profile === 'caga') score -= 3;
-        if ((cat === 'yurek') && h.profile === 'yurek') score -= 3;
+        // Ýürek hassasy ýöriteleşdirilen merkeze gönüden-göni (şäher içinde ~8 km çenli artykmaçlyk)
+        if (cat === 'yurek' && h.profile === 'yurek') score -= 8;
         if (!t.pediatric && h.profile === 'caga') score += 50;
         return { hospital: h, score };
       })
